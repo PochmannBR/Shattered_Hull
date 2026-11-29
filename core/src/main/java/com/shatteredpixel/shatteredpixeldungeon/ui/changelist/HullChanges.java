@@ -46,6 +46,12 @@ import java.util.ArrayList;
 public class HullChanges {
 
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
+		add( changeInfos, "v0.9.4", new ChangeButton[]{
+				new ChangeButton(new ItemSprite(ItemSpriteSheet.SERVICE_RIFLE), msg("v094_rifle_title"), msg("v094_rifle")),
+				new ChangeButton(new KingSprite(), msg("v094_bosses_title"), msg("v094_bosses")),
+				new ChangeButton(Icons.get(Icons.DEPTH), msg("v094_art_title"), msg("v094_art")),
+				new ChangeButton(new ItemSprite(ItemSpriteSheet.WOOLY_BOMB), msg("v094_names_title"), msg("v094_names")),
+		});
 		add( changeInfos, "v0.9.3", new ChangeButton[]{
 				new ChangeButton(new FabricatorSprite(), msg("v093_fab_title"), msg("v093_fab")),
 				new ChangeButton(Icons.get(Icons.DEPTH), msg("v093_art_title"), msg("v093_art")),

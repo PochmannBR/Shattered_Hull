@@ -36,7 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 
-//Shattered Hull: abate furtivo das Forças especiais e ruído dos tiros.
+//Shattered Hull: abate furtivo das Forças especiais.
 //Cada abate furtivo revela o mapa num raio em volta do inimigo.
 //Continua sendo um efeito só para carregar partidas salvas no .jar de teste da 0.8,
 //em que ele contava os abates do setor; ao carregar, ele se remove.
@@ -49,7 +49,6 @@ public class ReconData extends Buff {
 	}
 
 	public static final int RAIO_BASE = 3;
-	public static final int RAIO_RUIDO_FUZIL = 6;
 
 	public static int raio( Hero hero ){
 		return RAIO_BASE + hero.pointsInTalent(Talent.DEEP_RECON);
@@ -82,17 +81,5 @@ public class ReconData extends Buff {
 		}
 		GameScene.updateFog();
 		Sample.INSTANCE.play(Assets.Sounds.READ, 0.5f, 1.3f);
-	}
-
-	//o tiro do fuzil acorda e atrai os inimigos próximos até o lugar do disparo
-	public static void ruido( int pos, int raio ){
-		if (Dungeon.level == null) return;
-		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])){
-			if (mob.alignment != Char.Alignment.ENEMY) continue;
-			if (mob.state == mob.HUNTING || mob.state == mob.FLEEING) continue;
-			if (Dungeon.level.distance(pos, mob.pos) > raio) continue;
-			if (mob.paralysed > 0) continue;
-			mob.ouvirRuido(pos);
-		}
 	}
 }

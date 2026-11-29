@@ -49,7 +49,7 @@ import java.util.ArrayList;
 
 //Shattered Hull: pistola com supressor das Forças especiais.
 //Fica na mochila, como o arco da Caçadora, e usa o mesmo carregador do fuzil.
-//O tiro não faz barulho: ao contrário do fuzil, não atrai os inimigos em volta.
+//O tiro não faz barulho.
 public class SuppressedPistol extends Weapon {
 
 	public static final String AC_SHOOT  = "SHOOT";
