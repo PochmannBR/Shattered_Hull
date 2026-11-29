@@ -281,7 +281,6 @@ public class Piloto {
 		private float parcial = 0;
 		private float parcialVida = 0;
 		private int setorMapeado = -1;
-		private int setorFoto = -1; //TEMPORARIO_FOTO
 
 		public int max(){
 			Hero h = (Hero) target;
@@ -321,25 +320,6 @@ public class Piloto {
 		public boolean act() {
 			Hero h = (Hero) target;
 			if (!iniciado) encher();
-			//TEMPORARIO_FOTO
-			if (System.getProperty("hull.duto") != null && setorFoto != Dungeon.depth){
-				for (int i = 0; i < Dungeon.level.length(); i++){
-					if (Dungeon.level.map[i] == Terrain.DUTO){
-						for (int n : PathFinder.NEIGHBOURS4){
-							int c = i + n;
-							if (Dungeon.level.passable[c] && Actor.findChar(c) == null){
-								setorFoto = Dungeon.depth;
-								h.pos = c; h.sprite.place(c);
-								for (int k = 0; k < Dungeon.level.length(); k++) Dungeon.level.mapped[k] = true;
-								break;
-							}
-						}
-						if (setorFoto == Dungeon.depth) break;
-					}
-				}
-				if (setorFoto != Dungeon.depth) { setorFoto = Dungeon.depth; }
-				Dungeon.observe(); GameScene.updateFog();
-			}
 
 			if (h.pointsInTalent(Talent.RATO_DUTO) >= 2 && setorMapeado != Dungeon.depth){
 				setorMapeado = Dungeon.depth;
