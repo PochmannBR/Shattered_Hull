@@ -30,7 +30,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ShieldBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
@@ -229,7 +228,7 @@ public class Piloto {
 		if (t == null) return;
 		int v = Math.max(1, Math.round(t.max() * (0.05f + 0.05f * p)));
 		if (t.embarcado){
-			t.definir(Math.min(t.max(), t.shielding() + v));
+			t.definir(Math.min(t.max(), t.integ + v));
 		} else {
 			TrajeExo tr = trajeParado();
 			if (tr != null) tr.HP = Math.min(tr.HT, tr.HP + v);
@@ -264,15 +263,26 @@ public class Piloto {
 
 	//---------------------------------------------------------------- o traje
 
-	public static class Traje extends ShieldBuff implements ActionIndicator.Action {
+	//a integridade é uma barra própria, abaixo da vida, e não um escudo.
+	//Ela recebe o dano depois dos escudos e antes da vida, em Char.damage.
+	public static int absorver(Char c, int dmg, Object src){
+		if (dmg <= 0 || !(c instanceof Hero) || src instanceof com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger) return dmg;
+		Traje t = c.buff(Traje.class);
+		if (t == null || !t.embarcado || t.integ <= 0) return dmg;
+		int a = Math.min(t.integ, dmg);
+		t.integ -= a;
+		if (t.integ <= 0) t.ejetar = true;
+		return dmg - a;
+	}
+
+	public static class Traje extends Buff implements ActionIndicator.Action {
 
 		{
 			type = buffType.NEUTRAL;
 			revivePersists = true;
-			detachesAtZero = false;
-			//a integridade é a última proteção antes da vida
-			shieldUsePriority = -1;
 		}
+
+		int integ = 0;
 
 		public boolean embarcado = true;
 		public int trajeId = -1;
@@ -292,15 +302,13 @@ public class Piloto {
 		}
 
 		public int integridade(){
-			if (embarcado) return shielding();
+			if (embarcado) return integ;
 			TrajeExo t = trajeParado();
 			return t == null ? 0 : t.HP;
 		}
 
 		public void definir(int v){
-			int s = shielding();
-			if (v > s) incShield(v - s);
-			else if (v < s) decShield(s - v);
+			integ = Math.max(0, v);
 		}
 
 		public void encher(){
@@ -308,13 +316,6 @@ public class Piloto {
 			iniciado = true;
 		}
 
-		@Override
-		public int absorbDamage(int dmg) {
-			int antes = shielding();
-			int r = super.absorbDamage(dmg);
-			if (embarcado && antes > 0 && shielding() <= 0) ejetar = true;
-			return r;
-		}
 
 		@Override
 		public boolean act() {
@@ -327,11 +328,11 @@ public class Piloto {
 			}
 
 			if (embarcado){
-				if (shielding() > max()) definir(max());
-				if (shielding() < max() && Regeneration.regenOn()){
+				if (integ > max()) definir(max());
+				if (integ < max() && Regeneration.regenOn()){
 					parcial += REGEN_DENTRO;
 					if (parcial >= 1){
-						incShield((int) parcial);
+						integ += (int) parcial;
 						parcial -= (int) parcial;
 					}
 				}
@@ -381,7 +382,7 @@ public class Piloto {
 
 			TrajeExo t = new TrajeExo();
 			t.HT = max();
-			t.HP = Math.min(t.HT, shielding());
+			t.HP = Math.min(t.HT, integ);
 			t.pos = old;
 			t.tier = h.tier();
 
@@ -633,6 +634,7 @@ public class Piloto {
 			bundle.put(TRAJE_ID, trajeId);
 			bundle.put(INICIADO, iniciado);
 			bundle.put(PARCIAL, parcial);
+			bundle.put("integridade", integ);
 			bundle.put("setor_mapeado", setorMapeado);
 		}
 
@@ -643,6 +645,7 @@ public class Piloto {
 			trajeId = bundle.getInt(TRAJE_ID);
 			iniciado = bundle.getBoolean(INICIADO);
 			parcial = bundle.getFloat(PARCIAL);
+			integ = bundle.getInt("integridade");
 			setorMapeado = bundle.contains("setor_mapeado") ? bundle.getInt("setor_mapeado") : -1;
 		}
 	}
