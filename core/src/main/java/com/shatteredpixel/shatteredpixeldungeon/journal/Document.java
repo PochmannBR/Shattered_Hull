@@ -216,6 +216,8 @@ public enum Document {
 					return new ItemSprite( ItemSpriteSheet.ARTIFACT_TOME );
 				case GUIDE_ASSIMILACAO:
 					return new ItemSprite( ItemSpriteSheet.AMOSTRA );
+				case GUIDE_EXOESQUELETO:
+					return new ItemSprite( ItemSpriteSheet.SPIRIT_BOW );
 			}
 		}
 	}
@@ -262,6 +264,7 @@ public enum Document {
 	public static final String GUIDE_SUPRIMENTO     = "Suprimento";
 	public static final String GUIDE_SINTETICO      = "Sintetico";
 	public static final String GUIDE_ASSIMILACAO    = "Assimilacao";
+	public static final String GUIDE_EXOESQUELETO   = "Exoesqueleto";
 
 	public static final String KING_ATTRITION       = "attrition";
 
@@ -287,6 +290,7 @@ public enum Document {
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_SUPRIMENTO,     debug ? READ : NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_SINTETICO,      debug ? READ : NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_ASSIMILACAO,    debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_EXOESQUELETO,   debug ? READ : NOT_FOUND);
 		
 		//given in sewers
 		ALCHEMY_GUIDE.pagesStates.put("Potions",                debug ? READ : NOT_FOUND);

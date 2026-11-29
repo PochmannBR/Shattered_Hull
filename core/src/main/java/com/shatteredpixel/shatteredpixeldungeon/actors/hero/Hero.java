@@ -291,6 +291,9 @@ public class Hero extends Char {
 			strBonus += (int)Math.floor(STR * (0.03f + 0.05f*pointsInTalent(Talent.STRONGMAN)));
 		}
 
+		//Shattered Hull 0.9.5: os servos do exoesqueleto dão 2 de força ao Piloto
+		strBonus += com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.forcaExtra(this);
+
 		return STR + strBonus;
 	}
 
@@ -586,6 +589,8 @@ public class Hero extends Char {
 		float evasion = defenseSkill;
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
+		//Shattered Hull 0.9.5: Mestre do Traje fora do traje, com o traje ativo
+		evasion *= com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.fatorEsquiva( this );
 
 		if (buff(Talent.LiquidAgilEVATracker.class) != null){
 			if (pointsInTalent(Talent.LIQUID_AGILITY) == 1){
@@ -727,6 +732,8 @@ public class Hero extends Char {
 		com.shatteredpixel.shatteredpixeldungeon.items.hull.Sintetico.Sobrecarga sobrecarga = buff(com.shatteredpixel.shatteredpixeldungeon.items.hull.Sintetico.Sobrecarga.class);
 		if (sobrecarga != null) speed *= sobrecarga.velocidade(this);
 		speed *= com.shatteredpixel.shatteredpixeldungeon.items.hull.Renegado.fatorVelocidade(this);
+		//Shattered Hull 0.9.5: fora do exoesqueleto o piloto anda mais rápido
+		speed *= com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.fatorVelocidade(this);
 		
 		if (belongings.armor() != null) {
 			speed = belongings.armor().speedFactor(this, speed);
@@ -1448,6 +1455,12 @@ public class Hero extends Char {
 
 		} else if (!Dungeon.level.locked && transition != null && transition.inside(pos)) {
 
+			//Shattered Hull 0.9.5: o Piloto só troca de setor dentro do traje ou ao lado dele
+			if (!com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.podeTrocarSetor(this)){
+				ready();
+				return false;
+			}
+
 			if (Dungeon.level.activateTransition(this, transition)){
 				curAction = null;
 			} else {
@@ -1576,7 +1589,10 @@ public class Hero extends Char {
 		
 		switch (subClass) {
 		case SNIPER:
-			if (wep instanceof MissileWeapon && !(wep instanceof SpiritBow.SpiritArrow) && enemy != this) {
+			//Shattered Hull 0.9.5: no Artilheiro, o acerto do canhão fora do disparo especial também marca
+			boolean tiroCanhao = wep instanceof SpiritBow.SpiritArrow && heroClass == HeroClass.HUNTRESS
+					&& belongings.getItem(SpiritBow.class) != null && !belongings.getItem(SpiritBow.class).sniperSpecial;
+			if (wep instanceof MissileWeapon && (!(wep instanceof SpiritBow.SpiritArrow) || tiroCanhao) && enemy != this) {
 				Actor.add(new Actor() {
 					
 					{
@@ -1587,7 +1603,9 @@ public class Hero extends Char {
 					protected boolean act() {
 						if (enemy.isAlive()) {
 							if (hasTalent(Talent.SHARED_UPGRADES)){
-								int levelBonus = Math.min( 2*pointsInTalent(Talent.SHARED_UPGRADES), wep.buffedLvl() );
+								//calibragem: no canhão, conta o aprimoramento da arma no espaço de arma
+								int nivelArma = tiroCanhao && belongings.weapon != null ? belongings.weapon.buffedLvl() : wep.buffedLvl();
+								int levelBonus = Math.min( 2*pointsInTalent(Talent.SHARED_UPGRADES), nivelArma );
 								// bonus dmg is 16.67% x weapon level, max of 2/4/6
 								float bonusDmg = levelBonus/6f;
 								Buff.prolong(Hero.this, SnipersMark.class, SnipersMark.DURATION + levelBonus).set(enemy.id(), bonusDmg);
@@ -1711,6 +1729,8 @@ public class Hero extends Char {
 		super.damage( dmg, src );
 		//Shattered Hull: sinal de emergência do Exterminador
 		com.shatteredpixel.shatteredpixeldungeon.items.hull.PedidoSuprimento.sinalEmergencia(this);
+		//Shattered Hull 0.9.5: integridade zerada ejeta o Piloto
+		com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.depoisDoDano(this);
 		int postHP = HP + shielding();
 		if (src instanceof Hunger) postHP -= shielding();
 		int effectiveDamage = preHP - postHP;
@@ -1847,13 +1867,16 @@ public class Hero extends Char {
 		}
 		
 		int step = -1;
+
+		//Shattered Hull 0.9.5: fora do exoesqueleto o piloto passa pelos dutos
+		boolean[] passaveis = com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.passavel(this);
 		
 		if (Dungeon.level.adjacent( pos, target )) {
 
 			path = null;
 
 			if (Actor.findChar( target ) == null) {
-				if (Dungeon.level.passable[target] || Dungeon.level.avoid[target]) {
+				if (passaveis[target] || Dungeon.level.avoid[target]) {
 					step = target;
 				}
 				if (walkingToVisibleTrapInFog
@@ -1872,7 +1895,7 @@ public class Hero extends Char {
 			else if (path.getLast() != target)
 				newPath = true;
 			else {
-				if (!Dungeon.level.passable[path.get(0)] || Actor.findChar(path.get(0)) != null) {
+				if (!passaveis[path.get(0)] || Actor.findChar(path.get(0)) != null) {
 					newPath = true;
 				}
 			}
@@ -1880,7 +1903,7 @@ public class Hero extends Char {
 			if (newPath) {
 
 				int len = Dungeon.level.length();
-				boolean[] p = Dungeon.level.passable;
+				boolean[] p = passaveis;
 				boolean[] v = Dungeon.level.visited;
 				boolean[] m = Dungeon.level.mapped;
 				boolean[] passable = new boolean[len];
