@@ -78,8 +78,13 @@ public class HeroSprite extends CharSprite {
 			texture( Assets.Sprites.PILOTO_TRAJE );
 			int w = com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.TrajeExo.FRAME_W;
 			int h = com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.TrajeExo.FRAME_H;
-			TextureFilm linhas = new TextureFilm( texture, texture.width, h );
-			film = new TextureFilm( linhas, Math.max(0, Math.min(6, Dungeon.hero.tier())), w, h );
+			//a linha do nível da armadura, montada quadro a quadro para não depender de arredondamento
+			int linha = Math.max(0, Math.min(6, Dungeon.hero.tier()));
+			film = new TextureFilm( Assets.Sprites.PILOTO_TRAJE );
+			float uw = (float)w / texture.width, vh = (float)h / texture.height;
+			for (int i = 0; i < com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.TrajeExo.QUADROS; i++){
+				film.add( i, new RectF( i * uw, linha * vh, (i + 1) * uw, (linha + 1) * vh ) );
+			}
 		} else {
 			if (Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise.class) == null) {
 				texture( Dungeon.hero.heroClass.spritesheet() );
