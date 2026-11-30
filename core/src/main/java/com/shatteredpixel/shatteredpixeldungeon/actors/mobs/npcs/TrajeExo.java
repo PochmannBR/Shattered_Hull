@@ -120,7 +120,7 @@ public class TrajeExo extends DirectableAlly {
 		float f = 0;
 		if (autonomo()) f = Piloto.DANO_AUTONOMO;
 		int s = sentinela();
-		if (s > 0) f = Math.max(f, 0.2f + 0.2f * s);
+		if (s > 0) f = Math.max(f, 0.3f + 0.3f * s);
 		return f;
 	}
 
