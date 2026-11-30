@@ -44,6 +44,12 @@ public class NaturesPower extends ArmorAbility {
 	@Override
 	protected void activate(ClassArmor armor, Hero hero, Integer target) {
 
+		//Shattered Hull 0.9.5: a sobrecarga dos servos só funciona dentro do exoesqueleto
+		if (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.fora(hero)){
+			com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w(com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.class, "habilidade_no_traje"));
+			return;
+		}
+
 		Buff.prolong(hero, naturesPowerTracker.class, naturesPowerTracker.DURATION);
 		hero.buff(naturesPowerTracker.class).extensionsLeft = 2;
 		hero.sprite.operate(hero.pos);
@@ -64,7 +70,7 @@ public class NaturesPower extends ArmorAbility {
 
 	@Override
 	public Talent[] talents() {
-		return new Talent[]{Talent.GROWING_POWER, Talent.NATURES_WRATH, Talent.WILD_MOMENTUM, Talent.HEROIC_ENERGY};
+		return new Talent[]{Talent.GROWING_POWER, Talent.FURIA_HIDRAULICA, Talent.WILD_MOMENTUM, Talent.HEROIC_ENERGY};
 	}
 
 	public static class naturesPowerTracker extends FlavourBuff{

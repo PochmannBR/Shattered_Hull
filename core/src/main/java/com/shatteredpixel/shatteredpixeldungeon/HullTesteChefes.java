@@ -170,5 +170,10 @@ public class HullTesteChefes {
 		//especialização e habilidade da armadura chegam com os itens dos chefes anteriores
 		if (d >= 15) new TengusMask().collect();
 		if (d >= 25) new KingsCrown().collect();
+
+		//0.9.5: o Piloto começa com o traje inteiro, já com a blindagem nova
+		if (h.heroClass == HeroClass.HUNTRESS){
+			com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.traje(h).encher();
+		}
 	}
 }

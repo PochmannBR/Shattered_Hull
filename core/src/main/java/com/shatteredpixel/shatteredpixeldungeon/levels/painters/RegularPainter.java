@@ -202,6 +202,13 @@ public abstract class RegularPainter extends Painter {
 
 		HashMap<Room, Room> roomMerges = new HashMap<>();
 
+		//Shattered Hull 0.9.5: nas partidas do Piloto, 1 ou 2 atalhos de duto entre salas
+		//que já se ligam por outro caminho
+		int atalhos = 0;
+		if (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.partidaDoPiloto() && Dungeon.depth % 5 != 0){
+			atalhos = 1 + Random.Int(2);
+		}
+
 		for (Room r : rooms) {
 			for (Room n : r.connected.keySet()) {
 
@@ -274,6 +281,19 @@ public abstract class RegularPainter extends Painter {
 					}
 				}
 
+				if (atalhos > 0 && d.type == Room.Door.Type.UNLOCKED
+						&& r instanceof StandardRoom && n instanceof StandardRoom
+						&& !r.isEntrance() && !n.isEntrance() && !r.isExit() && !n.isExit()
+						&& Random.Float() < 0.6f){
+					d.type = Room.Door.Type.DUTO;
+					Graph.buildDistanceMap(rooms, r);
+					if (n.distance == Integer.MAX_VALUE){
+						d.type = Room.Door.Type.UNLOCKED;
+					} else {
+						atalhos--;
+					}
+				}
+
 				switch (d.type) {
 					case EMPTY:
 						l.map[door] = Terrain.EMPTY;
@@ -298,6 +318,9 @@ public abstract class RegularPainter extends Painter {
 						break;
 					case CRYSTAL:
 						l.map[door] = Terrain.CRYSTAL_DOOR;
+						break;
+					case DUTO:
+						l.map[door] = Terrain.DUTO;
 						break;
 					case WALL:
 						l.map[door] = Terrain.WALL;

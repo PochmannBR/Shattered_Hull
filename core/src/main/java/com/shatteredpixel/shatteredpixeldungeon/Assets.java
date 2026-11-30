@@ -273,6 +273,8 @@ public class Assets {
 		public static final String MAGE     = "sprites/mage.png";
 		public static final String ROGUE    = "sprites/rogue.png";
 		public static final String HUNTRESS = "sprites/huntress.png";
+		//Shattered Hull 0.9.5: o exoesqueleto do Piloto, em quadros de 20x20
+		public static final String PILOTO_TRAJE = "sprites/piloto_traje.png";
 		public static final String DUELIST  = "sprites/duelist.png";
 		public static final String CLERIC   = "sprites/cleric.png";
 		public static final String AVATARS  = "sprites/avatars.png";

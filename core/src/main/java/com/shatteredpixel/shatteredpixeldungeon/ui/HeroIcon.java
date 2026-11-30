@@ -114,6 +114,9 @@ public class HeroIcon extends Image {
 	public static final int MONK_ABILITIES  = 110;
 	//Shattered Hull: botão das amostras do Renegado
 	public static final int AMOSTRAS        = 111;
+	//Shattered Hull 0.9.5: desembarcar do exoesqueleto e dar ordens ao traje
+	public static final int DESEMBARCAR     = 112;
+	public static final int ORDENS_TRAJE    = 113;
 
 	public HeroIcon(HeroSubClass subCls){
 		super( Assets.Interfaces.HERO_ICONS );

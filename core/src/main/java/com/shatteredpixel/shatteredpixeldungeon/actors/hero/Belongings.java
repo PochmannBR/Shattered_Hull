@@ -124,6 +124,10 @@ public class Belongings implements Iterable<Item> {
 	}
 
 	public Armor armor(){
+		//Shattered Hull 0.9.5: fora do exoesqueleto, a armadura fica no traje
+		if (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.fora(owner)){
+			return null;
+		}
 		if (!lostInventory() || (armor != null && armor.keptThroughLostInventory())){
 			return armor;
 		} else {

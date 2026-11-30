@@ -46,6 +46,11 @@ import java.util.ArrayList;
 public class HullChanges {
 
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
+		add( changeInfos, "v0.9.5", new ChangeButton[]{
+				new ChangeButton(new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.TrajeExo.Sprite(), msg("v095_pilot_title"), msg("v095_pilot")),
+				new ChangeButton(Icons.get(Icons.DEPTH), msg("v095_ducts_title"), msg("v095_ducts")),
+		});
+
 		add( changeInfos, "v0.9.4", new ChangeButton[]{
 				new ChangeButton(new ItemSprite(ItemSpriteSheet.SERVICE_RIFLE), msg("v094_rifle_title"), msg("v094_rifle")),
 				new ChangeButton(new KingSprite(), msg("v094_bosses_title"), msg("v094_bosses")),
