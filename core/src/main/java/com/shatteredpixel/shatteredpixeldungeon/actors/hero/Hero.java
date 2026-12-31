@@ -2252,6 +2252,7 @@ public class Hero extends Char {
 				Catalog.countUse(Ankh.class);
 
 				ankh.detach(belongings.backpack);
+				com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.religar(this, true);
 
 				for (Char ch : Actor.chars()) {
 					if (ch instanceof DriedRose.GhostHero) {
@@ -2317,6 +2318,9 @@ public class Hero extends Char {
 		HP = Math.max(1, HT / 2);
 		PotionOfHealing.cure(this);
 		Buff.prolong(this, Invulnerability.class, 3f);
+
+		//com o setor trancado ele fica onde caiu, então volta para o lugar do traje
+		com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.religar(this, Dungeon.level.locked || Dungeon.level.entrance() < 0);
 
 		int dest = pos;
 		if (!Dungeon.level.locked) {
@@ -2783,6 +2787,7 @@ public class Hero extends Char {
 		}
 
 		updateHT(false);
+		com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.religar(this, false);
 	}
 
 	@Override
