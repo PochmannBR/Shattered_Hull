@@ -32,6 +32,7 @@
 		android:backupAgent=".AndroidBackupHandler">
 		<activity
 			android:name=".AndroidLauncher"
+			android:screenOrientation="sensorLandscape"
 			android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
 			android:exported="true">
 			<intent-filter>

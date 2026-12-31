@@ -73,7 +73,8 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static boolean landscape(){
-		return getBoolean(KEY_LANDSCAPE, false);
+		//Shattered Hull: o jogo abre em paisagem, e a opção continua nos ajustes
+		return getBoolean(KEY_LANDSCAPE, true);
 	}
 	
 	public static void zoom( int value ) {

@@ -5,6 +5,9 @@
  * Shattered Pixel Dungeon
  * Copyright (C) 2014-2026 Evan Debenham
  *
+ * Shattered Hull
+ * Copyright (C) 2026 Pablo Pochmann / Insane Goblin
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -22,69 +25,47 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
-import com.watabou.gltextures.TextureCache;
+import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
-import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Random;
-import com.watabou.utils.RectF;
 
 import java.util.ArrayList;
 
-//TODO still a couple of refinements here:
-// now that all assets have 2x layers there's a lot of copypasta, surely logic can be shared in more places
-// asset picking isn't ideal, more sophisticated algorithm should help with this
-// back layers are dark, which works well on desktop but may be hard to see on mobile
+//Shattered Hull: a Vigília-7 partida em duas na órbita do planeta, com os destroços
+//caindo e queimando na atmosfera. O estado é estático, em frações da tela, para a
+//cena continuar de onde estava quando o jogador troca de menu ou gira o aparelho.
 public class TitleBackground extends Component {
 
-	public static float SCROLL_SPEED	= 15f;
+	private static final int DESTROCOS = 16;
+	private static final int CHAMAS = 14;
 
-	private float density = 1f;
+	private static final float ATMOSFERA = 0.70f;
 
-	//Arch back layer
-	private static final TextureFilm ARCH_FILM = new TextureFilm(Assets.Splashes.Title.ARCHS, 333, 100);
-	private static Group archLayer;
-	private static ArrayList<Image> archs;
+	private static float tempo = 0;
+	private static ArrayList<Destroco> destrocos;
 
-	//Cluster far layer
-	private static TextureFilm CLUSTER_FILM = new TextureFilm(Assets.Splashes.Title.BACK_CLUSTERS, 450, 250);
-	private static ArrayList<Image> clusters;
-	private static Group clusterLayer;
+	private static class Destroco {
+		float u, v;     //posição, em frações da largura e da altura
+		float vu, vv;   //velocidade por segundo
+		float tam, ang, giro;
+		int quadro;
+		boolean perto;
+	}
 
-	private static ArrayList<Image> clustersFar;
-	private static Group clustersFarLayer;
+	private boolean paisagem;
+	private float escala, escalaNave;
+	private float quebraX, quebraY;
+	private float inclinacao;
 
-	//Small far layer
-	private static TextureFilm SMALL_FILM = new TextureFilm(Assets.Splashes.Title.FRONT_SMALL, 112, 116);
-	private static ArrayList<Image> smallFars;
-	private static Group smallFarLayer;
-
-	//Mixed Item middle layer 1
-	private static TextureFilm MID_FILM = new TextureFilm(Assets.Splashes.Title.MID_MIXED, 273, 242);
-	private static ArrayList<Image> mids1;
-	private static Group mids1Layer;
-	//Mixed Item middle layer 2
-	private static ArrayList<Image> mids2;
-	private static Group mids2Layer;
-
-	//Small Item front layer
-	private static ArrayList<Image> smallCloses;
-	private static Group smallCloseLayer;
-
-	private static boolean wasLandscape;
-	private static float oldBaseScale = 1;
-	private static float oldWidth = 0;
+	private Image proa, popa, clarao, estouro;
+	private Image[] pecas, rastros, brasas, chamas;
+	private float estouroT = 0, estouroX, estouroY;
+	private float[] chamaX, chamaY, chamaA;
 
 	public static void reset(){
-		archs = null;
-		clusters = null;
-		clustersFar = null;
-		smallFars = null;
-		mids1 = null;
-		mids2 = null;
-		smallCloses = null;
+		destrocos = null;
 	}
 
 	public TitleBackground(int width, int height){
@@ -92,648 +73,248 @@ public class TitleBackground extends Component {
 		x = y = 0;
 		this.width = width;
 		this.height = height;
-		setupObjects();
+		montar();
 	}
 
-	protected void setupObjects() {
-
-		boolean landscape = width > height;
-
-		float scale = height / 450f;
-
-		//we reset in this case as scale changes
-		if (archs != null && (landscape != wasLandscape)){
-			archs = null;
-			clustersFar = null;
-			clusters = null;
-			smallFarLayer = null;
-			mids1 = null;
-			mids2 = null;
-			smallCloses = null;
-		}
-		wasLandscape = landscape;
-
-		archLayer = new Group();
-		if (archs == null) {
-			archs = new ArrayList<>();
-		} else {
-			convertArchLayer(archs, archLayer, scale);
-		}
-		add(archLayer);
-
-		Image darkness = new Image(TextureCache.createGradient(0x00000000, 0x11000000, 0x22000000, 0x33000000, 0x44000000, 0x88000000));
-		darkness.angle = 90;
-		darkness.x = width;
-		darkness.scale.x = height/6f;
-		darkness.scale.y = width;
-		add(darkness);
-
-		if (!landscape){
-			scale /= 1.5f;
-			oldBaseScale /= 1.5f;
-		}
-
-		density = width / (800f * scale);
-		density = (density+0.5f)/1.5f; //pull density 33% of the way toward 1 if it is beyond it
-
-		clustersFarLayer = new Group();
-		if (clustersFar == null) {
-			clustersFar = new ArrayList<>();
-		} else {
-			convertFloatingLayer(clustersFar, clustersFarLayer, scale, oldWidth);
-		}
-		add(clustersFarLayer);
-
-		clusterLayer = new Group();
-		if (clusters == null) {
-			clusters = new ArrayList<>();
-		} else {
-			convertFloatingLayer(clusters, clusterLayer, scale, oldWidth);
-		}
-		add(clusterLayer);
-
-		smallFarLayer = new Group();
-		if (smallFars == null){
-			smallFars = new ArrayList<>();
-		} else {
-			convertFloatingLayer(smallFars, smallFarLayer, scale, oldWidth);
-		}
-		add(smallFarLayer);
-
-		mids1Layer = new Group();
-		if (mids1 == null){
-			mids1 = new ArrayList<>();
-		} else {
-			convertFloatingLayer(mids1, mids1Layer, scale, oldWidth);
-		}
-		add(mids1Layer);
-
-		mids2Layer = new Group();
-		if (mids2 == null){
-			mids2 = new ArrayList<>();
-		} else {
-			convertFloatingLayer(mids2, mids2Layer, scale, oldWidth);
-		}
-		add(mids2Layer);
-
-		smallCloseLayer = new Group();
-		if (smallCloses == null){
-			smallCloses = new ArrayList<>();
-		} else {
-			convertFloatingLayer(smallCloses, smallCloseLayer, scale, oldWidth);
-		}
-		add(smallCloseLayer);
-
-		oldWidth = width/scale;
-		if (!landscape){
-			scale *= 1.5f;
-		}
-		oldBaseScale = scale;
-
+	private static Image luz( int l, int t, int w, int h ){
+		Image i = new Image(Assets.Splashes.Title.LUZES){
+			@Override
+			public void draw() {
+				Blending.setLightMode();
+				super.draw();
+				Blending.setNormalMode();
+			}
+		};
+		i.frame(l, t, w, h);
+		i.origin.set(w/2f, h/2f);
+		return i;
 	}
 
-	//*** Logic for converting images between scene resets. ***
-
-	//creates a new instance of a disposed of image, for recreation of this component after scene transition
-	protected Image convertImage(Image oldImg, float newBaseScale){
-		Image newImg = new Image(oldImg.texture);
-		newImg.frame(oldImg.frame());
-		float oldScale = oldImg.scale.x / oldBaseScale;
-		newImg.scale.set(newBaseScale*oldScale);
-		newImg.brightness(oldImg.rm);
-		float scaleDiff = newImg.scale.y / oldImg.scale.y;
-		newImg.x = oldImg.x * scaleDiff;
-		newImg.y = oldImg.y * scaleDiff;
-		newImg.angle = oldImg.angle;
-		return newImg;
+	private static void centro( Image i, float cx, float cy ){
+		i.x = cx - i.origin.x;
+		i.y = cy - i.origin.y;
 	}
 
-	protected void convertArchLayer(ArrayList<Image> layerList, Group layerGroup, float newBaseScale){
-		ArrayList<Image> oldImages = new ArrayList<>(layerList);
-		layerList.clear();
-		for (int i = 0; i < oldImages.size(); i++){
-			Image oldArch = oldImages.get(i);
-			Image newArch = convertImage(oldArch, newBaseScale);
-			layerList.add(newArch);
-			layerGroup.add(newArch);
-			//if we're at the end of a row and haven't hit the end yet, add more archs!
-			while (newArch.x+newArch.width() < width
-					&& (i == oldImages.size()-1 || oldImages.get(i+1).y != oldArch.y)){
-				Image extraArch = new Image(Assets.Splashes.Title.ARCHS);
-				extraArch.frame(getArchFrame());
-				extraArch.scale.set(newBaseScale);
-				extraArch.x = newArch.x + newArch.width();
-				extraArch.x -= 9 * newArch.scale.x; //still want to inset here
-				extraArch.y = newArch.y; //y inset already done
-				layerList.add(extraArch);
-				layerGroup.add(extraArch);
-				newArch = extraArch;
+	private void montar(){
+		paisagem = width > height;
+		escala = paisagem ? height/450f : height/800f;
+
+		for (float px = 0; px < width; px += 512*escala){
+			for (float py = 0; py < height; py += 512*escala){
+				Image ceu = new Image(Assets.Splashes.Title.ESPACO);
+				ceu.scale.set(escala);
+				ceu.x = px;
+				ceu.y = py;
+				add(ceu);
 			}
 		}
+
+		Image planeta = new Image(Assets.Splashes.Title.PLANETA);
+		float ep = Math.max(width*1.25f/planeta.width, (height*(1-ATMOSFERA) + 8)/(planeta.height-64f));
+		planeta.scale.set(ep);
+		planeta.x = (width - planeta.width())/2f;
+		//o horizonte fica 64 linhas abaixo do topo da imagem
+		planeta.y = height*ATMOSFERA - 64*ep;
+		add(planeta);
+
+		escalaNave = (paisagem ? 1.04f : 2f) * width / 1024f;
+		inclinacao = paisagem ? -5 : -24;
+		quebraX = width*(paisagem ? 0.53f : 0.5f);
+		quebraY = height*(paisagem ? 0.34f : 0.27f);
+
+		if (destrocos == null){
+			destrocos = new ArrayList<>();
+			for (int i = 0; i < DESTROCOS; i++){
+				Destroco d = new Destroco();
+				nascer(d, i < 2);
+				//a cena já começa com destroços espalhados pelo caminho
+				float t = Random.Float(d.perto ? 6 : 16);
+				d.u += d.vu*t;
+				d.v += d.vv*t;
+				destrocos.add(d);
+			}
+		}
+
+		pecas = new Image[DESTROCOS];
+		rastros = new Image[DESTROCOS];
+		brasas = new Image[DESTROCOS];
+		for (int i = 2; i < DESTROCOS; i++) criarPeca(i);
+
+		//a popa e a proa giram em torno do ponto em que o casco se partiu
+		popa = new Image(Assets.Splashes.Title.NAVE);
+		popa.frame(0, 256, 512, 256);
+		popa.origin.set(48, 165);
+		popa.scale.set(escalaNave);
+		add(popa);
+
+		proa = new Image(Assets.Splashes.Title.NAVE);
+		proa.frame(0, 0, 640, 256);
+		proa.origin.set(560, 165);
+		proa.scale.set(escalaNave);
+		add(proa);
+
+		clarao = luz(0, 0, 128, 128);
+		add(clarao);
+
+		chamas = new Image[CHAMAS];
+		chamaX = new float[CHAMAS];
+		chamaY = new float[CHAMAS];
+		chamaA = new float[CHAMAS];
+		for (int i = 0; i < CHAMAS; i++){
+			chamas[i] = luz(128, 64, 64, 64);
+			sortearChama(i);
+			add(chamas[i]);
+		}
+
+		estouro = luz(0, 0, 128, 128);
+		estouro.am = 0;
+		add(estouro);
+
+		//os dois pedaços mais próximos passam na frente de tudo
+		for (int i = 0; i < 2; i++) criarPeca(i);
+
+		atualizar();
 	}
 
-	protected void convertFloatingLayer(ArrayList<Image> layerList, Group layerGroup, float newBaseScale, float oldWidth){
-		ArrayList<Image> oldImages = new ArrayList<>(layerList);
-		layerList.clear();
+	private void criarPeca( int i ){
+		rastros[i] = luz(128, 0, 128, 32);
+		rastros[i].origin.set(122, 16);
+		add(rastros[i]);
+		pecas[i] = new Image(Assets.Splashes.Title.DESTROCOS);
+		pecas[i].origin.set(64, 64);
+		quadro(i);
+		add(pecas[i]);
+		brasas[i] = luz(0, 0, 128, 128);
+		add(brasas[i]);
+	}
 
-		float xShift = (width()/newBaseScale)/oldWidth;
-		for (int i = 0; i < oldImages.size(); i++){
-			Image oldImage = oldImages.get(i);
-			Image newImage = convertImage(oldImage, newBaseScale);
-			if (newImage.x > 0) {
-				newImage.x *= xShift;
-			}
-			layerList.add(newImage);
-			layerGroup.add(newImage);
+	private void quadro( int i ){
+		int q = destrocos.get(i).quadro;
+		pecas[i].frame((q%4)*128, (q/4)*128, 128, 128);
+	}
+
+	private void sortearChama( int i ){
+		chamaX[i] = Random.Float(-34, 34);
+		chamaY[i] = Random.Float(-70, 52);
+		chamaA[i] = Random.Float(360);
+	}
+
+	private void nascer( Destroco d, boolean perto ){
+		d.perto = perto;
+		d.quadro = Random.Int(8);
+		d.ang = Random.Float(360);
+		if (perto){
+			d.u = Random.Int(2) == 0 ? Random.Float(-0.05f, 0.22f) : Random.Float(0.78f, 1.05f);
+			d.v = Random.Float(-0.7f, -0.25f);
+			d.vu = Random.Float(-0.012f, 0.012f);
+			d.vv = Random.Float(0.07f, 0.11f);
+			d.tam = Random.Float(0.9f, 1.3f);
+			d.giro = Random.Float(-22, 22);
+		} else {
+			float cx = quebraX/width, cy = quebraY/height;
+			d.u = cx + Random.Float(-0.09f, 0.09f);
+			d.v = cy + Random.Float(-0.04f, 0.08f);
+			d.vu = (d.u - cx)*Random.Float(0.25f, 0.6f) + Random.Float(-0.012f, 0.012f);
+			d.vv = Random.Float(0.018f, 0.045f);
+			d.tam = Random.Float(0.22f, 0.6f);
+			d.giro = Random.Float(-60, 60);
 		}
 	}
-
-	ArrayList<Image> toMove = new ArrayList<>();
 
 	@Override
 	public synchronized void update() {
 		super.update();
+		float dt = Math.min(Game.elapsed, 0.1f);
+		tempo += dt;
 
-		float scale = height / 450f;
-		float shift = Game.elapsed * SCROLL_SPEED * scale;
-
-		if (width <= height){
-			shift /= 1.5f;
+		for (int i = 0; i < DESTROCOS; i++){
+			Destroco d = destrocos.get(i);
+			d.u += d.vu*dt;
+			d.v += d.vv*dt;
+			d.vv += 0.0025f*dt;
+			d.ang += d.giro*dt;
+			if (d.v > (d.perto ? 1.3f : 0.97f) || d.u < -0.3f || d.u > 1.3f){
+				nascer(d, d.perto);
+				quadro(i);
+			}
 		}
-		updateArchLayer(scale, shift);
-		if (width <= height){
-			scale /= 1.5f;
-		}
-		shift *= 1.33f;
-		updateClusterFarLayer(scale, shift);
-		shift *= 1.5f;
-		updateClusterLayer(scale, shift);
-		shift *= 1.33f;
-		updateFarSmallLayer(scale, shift);
-		shift *= 1.33f;
-		updateMid1Layer(scale, shift);
-		shift *= 1.33f;
-		updateMid2Layer(scale, shift);
-		shift *= 1.33f;
-		updateFrontSmallLayer(scale, shift);
 
+		estouroT -= dt;
+		if (estouroT <= 0){
+			estouroT = Random.Float(1.6f, 4.2f);
+			estouroX = Random.Float(-330, 330);
+			estouroY = Random.Float(-22, 40);
+		}
+		atualizar();
 	}
 
-	//*** Arch layer logic ***
+	private void atualizar(){
+		float balanco = (float)Math.sin(tempo*0.23f);
+		float abre = (10 + 5*balanco)*escalaNave;
 
-	private static final float[] INIT_ARCH_CHANCES = {5, 5, 2, 2, 2, 2};
-	private static float[] arch_chances = INIT_ARCH_CHANCES.clone();
+		proa.angle = inclinacao - 5 - 1.2f*balanco;
+		centro(proa, quebraX - abre, quebraY + 0.5f*abre);
+		popa.angle = inclinacao + 9 + 1.5f*balanco;
+		centro(popa, quebraX + abre, quebraY - 0.2f*abre);
 
-	public RectF getArchFrame(){
+		//o clarão treme como fogo, sem piscar forte
+		float treme = 0.5f + 0.09f*(float)Math.sin(tempo*7.3f) + 0.06f*(float)Math.sin(tempo*12.1f + 1);
+		clarao.scale.set(4.1f*escalaNave*(0.94f + 0.12f*treme));
+		clarao.hardlight(1f, 0.5f, 0.17f);
+		clarao.am = treme;
+		centro(clarao, quebraX, quebraY);
 
-		int tile = Random.chances(arch_chances);
-		if (tile == -1){
-			arch_chances = INIT_ARCH_CHANCES.clone();
-			tile = Random.chances(arch_chances);
-		}
-		arch_chances[tile]--;
-
-		return ARCH_FILM.get(tile);
-	}
-
-	private void updateArchLayer(float scale, float shift){
-		float bottom = 0;
-
-		//pass over existing archs, raise them
-		for (Image arch : archs){
-			arch.y -= shift;
-			if (arch.y + arch.height() < 0){
-				toMove.add(arch);
-			} else if (arch.y + arch.height() > bottom){
-				bottom = arch.y + arch.height();
-			}
-		}
-
-		//move any archs that scrolled off camera to the bottom
-		if (!toMove.isEmpty()){
-			//we know it'll be one row
-			for (Image arch : toMove){
-				arch.frame(getArchFrame());
-				arch.y = bottom - 5*scale;
-			}
-			bottom += 100*scale; //arch height
-			toMove.clear();
+		for (int i = 0; i < CHAMAS; i++){
+			float vida = tempo*0.62f + i/(float)CHAMAS;
+			float antes = vida - 0.62f*Math.min(Game.elapsed, 0.1f);
+			if ((int)vida != (int)antes) sortearChama(i);
+			vida -= (int)vida;
+			Image c = chamas[i];
+			c.scale.set((0.35f + 1.15f*vida)*escalaNave);
+			c.angle = chamaA[i] + 40*vida;
+			c.hardlight(1f, 0.85f - 0.55f*vida, 0.5f - 0.45f*vida);
+			c.am = 0.62f*(1 - vida)*Math.min(1, vida*8);
+			centro(c, quebraX + chamaX[i]*escalaNave*(1 + 0.5f*vida), quebraY + (chamaY[i] - 26*vida)*escalaNave);
 		}
 
-		//if we aren't low enough, add more arch layers
-		while (bottom < height){
-			float left = -5 + (-33.334f * Random.Int(1, 9) * scale);
-			while (left < width){
-				Image arch = new Image(Assets.Splashes.Title.ARCHS);
-				arch.frame(getArchFrame());
-				arch.scale.set(scale);
-				arch.x = left;
-				arch.y = bottom - 5*scale;
-				archLayer.add(arch);
-				archs.add(arch);
-				left += arch.width() - (9 * scale);
-			}
-			bottom += 100*scale; //arch height
-		}
-
-	}
-
-	//*** Cluster layer logic ***
-
-	private static final float[] INIT_CLUSTER_CHANCES = {2, 2};
-	private static float[] cluster_chances = INIT_CLUSTER_CHANCES.clone();
-
-	public RectF getClusterFrame(){
-
-		int tile = Random.chances(cluster_chances);
-		if (tile == -1){
-			cluster_chances = INIT_CLUSTER_CHANCES.clone();
-			tile = Random.chances(cluster_chances);
-		}
-		cluster_chances[tile]--;
-
-		return CLUSTER_FILM.get(tile);
-	}
-
-	private void updateClusterFarLayer(float scale, float shift){
-		float bottom = 0;
-		float lastX = 0;
-
-		for (Image cluster : clustersFar){
-			cluster.y -= shift;
-			if (cluster.y + cluster.height() < -20){
-				toMove.add(cluster);
-			} else if (cluster.y + cluster.height() > bottom){
-				bottom = cluster.y + cluster.height();
-				lastX = cluster.x;
-			}
-		}
-
-		if (!toMove.isEmpty()){
-			for (Image cluster : toMove){
-				cluster.frame(getClusterFrame());
-				float flex = 0;
-				do {
-					cluster.x = Random.Float(-cluster.width()/3f, width - 2*cluster.width()/3f);
-					flex += 1;
-				} while (Math.abs(cluster.x - lastX) < density*(cluster.width()/2f - flex));
-				cluster.y = bottom - cluster.height() + Random.Float(cluster.height()/2f, cluster.height())/density;
-				cluster.angle = Random.Float(-20, 20);
-				bottom = cluster.y + cluster.height();
-				lastX = cluster.x;
-			}
-			toMove.clear();
-		}
-
-		//clusters are 250 tall, add a bit for safety
-		float padding = 300 - (300/2f / density);
-		while (bottom < (height + padding)){
-			Image cluster = new Image(Assets.Splashes.Title.BACK_CLUSTERS);
-			cluster.frame(getClusterFrame());
-			cluster.scale.set(scale * 0.5f);
-
-			float flex = 0;
-			do {
-				cluster.x = Random.Float(-cluster.width()/3f, width - 2*cluster.width()/3f);
-				flex += 1;
-			} while (Math.abs(cluster.x - lastX) < density*(cluster.width()/2f - flex));
-			cluster.y = bottom - cluster.height() + Random.Float(cluster.height()/2f, cluster.height())/density;
-			cluster.angle = Random.Float(-20, 20);
-
-			cluster.brightness(0.5f);
-
-			clustersFar.add(cluster);
-			clustersFarLayer.add(cluster);
-
-			bottom = cluster.y + cluster.height();
-			lastX = cluster.x;
-		}
-	}
-
-	private void updateClusterLayer(float scale, float shift){
-		float bottom = 0;
-		float lastX = 0;
-
-		for (Image cluster : clusters){
-			cluster.y -= shift;
-			if (cluster.y + cluster.height() < -20){
-				toMove.add(cluster);
-			} else if (cluster.y + cluster.height() > bottom){
-				bottom = cluster.y + cluster.height();
-				lastX = cluster.x;
-			}
-		}
-
-		if (!toMove.isEmpty()){
-			for (Image cluster : toMove){
-				cluster.frame(getClusterFrame());
-				float flex = 0;
-				do {
-					cluster.x = Random.Float(-cluster.width()/3f, width - 2*cluster.width()/3f);
-					flex += 1;
-				} while (Math.abs(cluster.x - lastX) < density*(cluster.width()/2f - flex));
-				cluster.y = bottom - cluster.height() + Random.Float(cluster.height()/2f, cluster.height())/density;
-				cluster.angle = Random.Float(-20, 20);
-				bottom = cluster.y + cluster.height();
-				lastX = cluster.x;
-			}
-			toMove.clear();
-		}
-
-		//clusters are 250 tall, add a bit for safety
-		float padding = 300 - (300/2f / density);
-		while (bottom < (height + padding)){
-			Image cluster = new Image(Assets.Splashes.Title.BACK_CLUSTERS);
-			cluster.frame(getClusterFrame());
-			cluster.scale.set(scale);
-
-			float flex = 0;
-			do {
-				cluster.x = Random.Float(-cluster.width()/3f, width - 2*cluster.width()/3f);
-				flex += 1;
-			} while (Math.abs(cluster.x - lastX) < density*(cluster.width()/2f - flex));
-			cluster.y = bottom - cluster.height() + Random.Float(cluster.height()/2f, cluster.height())/density;
-			cluster.angle = Random.Float(-20, 20);
-
-			cluster.brightness(0.75f);
-
-			clusters.add(cluster);
-			clusterLayer.add(cluster);
-
-			bottom = cluster.y + cluster.height();
-			lastX = cluster.x;
-		}
-	}
-
-	//*** Mid layer (1 and 2) logic ***
-
-	private static final float[] INIT_MID_CHANCES = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
-	private static float[] mid_chances = INIT_MID_CHANCES.clone();
-
-	private static ArrayList<Integer> lastMids = new ArrayList<>();
-
-	public RectF getMidFrame(){
-
-		int tile = -1;
-		do {
-			tile = Random.chances(mid_chances);
-			if (tile == -1) {
-				mid_chances = INIT_MID_CHANCES.clone();
-				tile = Random.chances(mid_chances);
-			}
-		} while (lastMids.contains(tile));
-		mid_chances[tile]--;
-
-		lastMids.add(0, tile);
-		if (lastMids.size() >= 20){
-			lastMids.remove(19);
-		}
-
-		return MID_FILM.get(tile);
-	}
-
-	private void updateMid1Layer(float scale, float shift){
-		float bottom = 0;
-		float lastX = 0;
-
-		for (Image mid : mids1){
-			mid.y -= shift;
-			if (mid.y + mid.height() < -20){
-				toMove.add(mid);
-			} else if (mid.y + mid.height() > bottom){
-				bottom = mid.y + mid.height();
-				lastX = mid.x;
-			}
-		}
-
-		if (!toMove.isEmpty()){
-			for (Image mid : toMove){
-				mid.frame(getMidFrame());
-				mid.scale.set(scale * Random.Float(0.75f, 1.25f));
-				float flex = 0;
-				do {
-					mid.x = Random.Float(-mid.width()/3f, width - 2*mid.width()/3f);
-					flex += 1;
-				} while (Math.abs(mid.x - lastX) < density*(mid.width()*0.75f - flex));
-				mid.y = bottom - mid.height() + Random.Float(mid.height()*0.75f, mid.height())/density;
-				mid.angle = Random.Float(-20, 20);
-				bottom = mid.y + mid.height();
-				lastX = mid.x;
-			}
-			toMove.clear();
-		}
-
-		//mids are ~250 tall, add a bit for safety
-		float padding = 300 - (300/2f / density);
-		while (bottom < (height + padding)){
-			Image mid = new Image(Assets.Splashes.Title.MID_MIXED);
-			mid.frame(getMidFrame());
-			mid.scale.set(scale * Random.Float(0.75f, 1.25f));
-			mid.brightness(0.9f);
-
-			float flex = 0;
-			do {
-				mid.x = Random.Float(-mid.width()/3f, width - 2*mid.width()/3f);
-				flex += 1;
-			} while (Math.abs(mid.x - lastX) < density*(mid.width()*0.75f - flex));
-			mid.y = bottom - mid.height() + Random.Float(mid.height()/2f, mid.height())/density;
-			mid.angle = Random.Float(-20, 20);
-
-			mids1.add(mid);
-			mids1Layer.add(mid);
-
-			bottom = mid.y + mid.height();
-			lastX = mid.x;
-		}
-	}
-
-	private void updateMid2Layer(float scale, float shift){
-		float bottom = 0;
-		float lastX = 0;
-
-		for (Image mid : mids2){
-			mid.y -= shift;
-			if (mid.y + mid.height() < -20){
-				toMove.add(mid);
-			} else if (mid.y + mid.height() > bottom){
-				bottom = mid.y + mid.height();
-				lastX = mid.x;
-			}
-		}
-
-		if (!toMove.isEmpty()){
-			for (Image mid : toMove){
-				mid.frame(getMidFrame());
-				mid.scale.set(scale * Random.Float(1.25f, 1.75f));
-				float flex = 0;
-				do {
-					mid.x = Random.Float(-mid.width()/3f, width - 2*mid.width()/3f);
-					flex += 1;
-				} while (Math.abs(mid.x - lastX) < density*(mid.width()*0.75f - flex));
-				mid.y = bottom - mid.height() + Random.Float(mid.height()/2f, mid.height())/density;
-				mid.angle = Random.Float(-20, 20);
-				bottom = mid.y + mid.height();
-				lastX = mid.x;
-			}
-			toMove.clear();
-		}
-
-		//mids are ~250 tall, add a bit for safety
-		float padding = 300 - (300/2f / density);
-		while (bottom < (height + padding)){
-			Image mid = new Image(Assets.Splashes.Title.MID_MIXED);
-			mid.frame(getMidFrame());
-			mid.scale.set(scale * Random.Float(1.25f, 1.75f));
-
-			float flex = 0;
-			do {
-				mid.x = Random.Float(-mid.width()/3f, width - 2*mid.width()/3f);
-				flex += 1;
-			} while (Math.abs(mid.x - lastX) < density*(mid.width()*0.75f - flex));
-			mid.y = bottom - mid.height() + Random.Float(mid.height()/2f, mid.height())/density;
-			mid.angle = Random.Float(-20, 20);
-
-			mids2.add(mid);
-			mids2Layer.add(mid);
-
-			bottom = mid.y + mid.height();
-			lastX = mid.x;
-		}
-	}
-
-	//*** Small front layer logic ***
-
-	private static final float[] INIT_SMALL_CHANCES = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
-	private static float[] small_chances = INIT_SMALL_CHANCES.clone();
-
-	private static ArrayList<Integer> lastSmalls = new ArrayList<>();
-
-	public RectF getSmallFrame(){
-
-		int tile = -1;
-		do {
-			tile = Random.chances(small_chances);
-			if (tile == -1) {
-				small_chances = INIT_SMALL_CHANCES.clone();
-				tile = Random.chances(small_chances);
-			}
-		} while (lastSmalls.contains(tile));
-		small_chances[tile]--;
-
-		lastSmalls.add(0, tile);
-		if (lastSmalls.size() >= 15){
-			lastSmalls.remove(14);
-		}
-
-		return SMALL_FILM.get(tile);
-	}
-
-	private void updateFarSmallLayer(float scale, float shift) {
-		float bottom = 0;
-		float lastX = 0;
-
-		for (Image small : smallFars) {
-			small.y -= shift;
-			if (small.y + small.height() < -20) {
-				toMove.add(small);
-			} else if (small.y + small.height() > bottom) {
-				bottom = small.y + small.height();
-				lastX = small.x;
-			}
-		}
-
-		if (!toMove.isEmpty()) {
-			for (Image small : toMove) {
-				small.frame(getSmallFrame());
-				small.scale.set(scale * Random.Float(0.75f, 1.25f));
-				float flex = 0;
-				do {
-					small.x = Random.Float(small.width() / 3f, width - 4 * small.width() / 3f);
-					flex += 1;
-				} while (Math.abs(small.x - lastX) < density * (small.width() - flex));
-				small.y = bottom - small.height()/2f + Random.Float(small.height() / 2f, small.height()) / density;
-				small.angle = Random.Float(-20, 20);
-				bottom = small.y + small.height();
-				lastX = small.x;
-			}
-			toMove.clear();
-		}
-
-		//smalls are ~115 tall, add a bit for safety
-		float padding = 150 - (150 / 2f / density);
-		while (bottom < (height + padding)) {
-			Image small = new Image(Assets.Splashes.Title.FRONT_SMALL);
-			small.frame(getSmallFrame());
-			small.scale.set(scale * Random.Float(0.75f, 1.25f));
-			small.brightness(0.8f);
-
-			float flex = 0;
-			do {
-				small.x = Random.Float(small.width() / 3f, width - 4 * small.width() / 3f);
-				flex += 1;
-			} while (Math.abs(small.x - lastX) < density * (small.width() - flex));
-			small.y = bottom - small.height()/2f + Random.Float(small.height() / 2f, small.height()) / density;
-			small.angle = Random.Float(-20, 20);
-
-			smallFars.add(small);
-			smallFarLayer.add(small);
-
-			bottom = small.y + small.height();
-			lastX = small.x;
-		}
-	}
-
-	private void updateFrontSmallLayer(float scale, float shift){
-		float bottom = 0;
-		float lastX = 0;
-
-		for (Image small : smallCloses){
-			small.y -= shift;
-			if (small.y + small.height() < -20){
-				toMove.add(small);
-			} else if (small.y + small.height() > bottom){
-				bottom = small.y + small.height();
-				lastX = small.x;
-			}
-		}
-
-		if (!toMove.isEmpty()){
-			for (Image small : toMove){
-				small.frame(getSmallFrame());
-				small.scale.set(scale * Random.Float(2f, 2.5f));
-				float flex = 0;
-				do {
-					small.x = Random.Float(-small.width()/3f, width - 2*small.width()/3f);
-					flex += 1;
-				} while (Math.abs(small.x - lastX) < density*(small.width() - flex));
-				small.y = bottom - small.height() + Random.Float(small.height()/2f, small.height())/density;
-				small.angle = Random.Float(-20, 20);
-				bottom = small.y + small.height();
-				lastX = small.x;
-			}
-			toMove.clear();
-		}
-
-		//smalls are ~115 tall, add a bit for safety
-		float padding = 150 - (150/2f / density);
-		while (bottom < (height + padding)){
-			Image small = new Image(Assets.Splashes.Title.FRONT_SMALL);
-			small.frame(getSmallFrame());
-			small.scale.set(scale * Random.Float(2f, 2.5f));
-
-			float flex = 0;
-			do {
-				small.x = Random.Float(-small.width()/3f, width - 2*small.width()/3f);
-				flex += 1;
-			} while (Math.abs(small.x - lastX) < density*(small.width() - flex));
-			small.y = bottom - small.height() + Random.Float(small.height()/2f, small.height())/density;
-			small.angle = Random.Float(-20, 20);
-
-			smallCloses.add(small);
-			smallCloseLayer.add(small);
-
-			bottom = small.y + small.height();
-			lastX = small.x;
+		//explosões menores ao longo do casco
+		float e = Math.min(1, Math.max(0, estouroT)/1.2f);
+		estouro.am = estouroT < 1.2f ? 0.75f*e*Math.min(1, (1.2f - estouroT)*9) : 0;
+		estouro.scale.set((0.5f + 0.9f*(1 - e))*escalaNave);
+		estouro.hardlight(1f, 0.72f, 0.36f);
+		double rad = Math.toRadians(estouroX < 0 ? proa.angle : popa.angle);
+		centro(estouro,
+				quebraX + escalaNave*(float)(estouroX*Math.cos(rad) - estouroY*Math.sin(rad)),
+				quebraY + escalaNave*(float)(estouroX*Math.sin(rad) + estouroY*Math.cos(rad)));
+
+		for (int i = 0; i < DESTROCOS; i++){
+			Destroco d = destrocos.get(i);
+			float cx = d.u*width, cy = d.v*height;
+			Image p = pecas[i];
+			p.angle = d.ang;
+
+			//quem vai para o planeta diminui com a distância e queima ao entrar na atmosfera
+			float queima = d.perto ? 0 : Math.max(0, Math.min(1, (d.v - ATMOSFERA + 0.07f)/0.1f));
+			float some = d.perto ? 1 : Math.max(0, Math.min(1, (0.97f - d.v)/0.08f));
+			float longe = d.perto ? 1 : 1 - 0.55f*Math.max(0, Math.min(1, (d.v - 0.3f)/0.6f));
+			float t = d.tam*longe*(paisagem ? 1f : 1.15f)*escala;
+			p.scale.set(t);
+			if (d.perto) p.brightness(0.55f);
+			p.am = some;
+			centro(p, cx, cy);
+
+			Image r = rastros[i];
+			r.am = 0.85f*queima*some;
+			r.angle = (float)Math.toDegrees(Math.atan2(d.vv*height, d.vu*width));
+			r.scale.set(1.5f*t*(0.6f + 0.9f*queima), 1.7f*t);
+			r.hardlight(1f, 0.62f, 0.26f);
+			centro(r, cx, cy);
+
+			Image b = brasas[i];
+			b.am = 0.7f*queima*some;
+			b.scale.set(0.95f*t);
+			b.hardlight(1f, 0.55f, 0.2f);
+			centro(b, cx, cy);
 		}
 	}
 

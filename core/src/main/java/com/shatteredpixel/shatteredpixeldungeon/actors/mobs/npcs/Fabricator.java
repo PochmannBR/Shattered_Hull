@@ -574,7 +574,7 @@ public class Fabricator extends NPC {
 	private void dismantle( Item item, int value ){
 		String name = item.name();
 		WndTradeItem.sell(item);
-		Sample.INSTANCE.play( Assets.Sounds.EVOKE, 1f, 1.2f );
+		Sample.INSTANCE.play( Assets.Sounds.FABRICATOR, 1f, 1.2f );
 		if (sprite != null) sprite.emitter().burst( EnergyParticle.FACTORY, 6 );
 		GLog.p( Messages.get(Fabricator.class, "dismantled", name, value) );
 	}
@@ -605,7 +605,7 @@ public class Fabricator extends NPC {
 			Dungeon.level.drop( item, Dungeon.hero.pos ).sprite.drop();
 		}
 
-		Sample.INSTANCE.play( Assets.Sounds.EVOKE, 1f, 0.8f );
+		Sample.INSTANCE.play( Assets.Sounds.FABRICATOR );
 		if (sprite != null) sprite.emitter().burst( EnergyParticle.FACTORY, 8 );
 		GLog.p( Messages.get(this, "crafted", item.name()) );
 		if (gasta && charges <= 0){

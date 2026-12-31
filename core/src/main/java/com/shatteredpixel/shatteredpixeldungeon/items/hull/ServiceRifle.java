@@ -170,7 +170,7 @@ public class ServiceRifle extends MeleeWeapon {
 			GLog.i(Messages.get(this, "reload"));
 		}
 
-		Sample.INSTANCE.play(Assets.Sounds.UNLOCK, 1f, 0.8f);
+		Sample.INSTANCE.play(Assets.Sounds.RELOAD);
 		hero.sprite.operate(hero.pos);
 		updateQuickslot();
 		//Shattered Hull: recarga rápida, 0.75 turno com +1 e meio turno com +2
@@ -266,7 +266,7 @@ public class ServiceRifle extends MeleeWeapon {
 
 		@Override
 		public void throwSound() {
-			Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG, 0.7f, Random.Float(1.6f, 1.9f) );
+			Sample.INSTANCE.play( Assets.Sounds.SHOT_RIFLE, 1f, Random.Float(0.94f, 1.06f) );
 		}
 
 		@Override

@@ -29,7 +29,6 @@ import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Fireball;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.services.news.News;
@@ -64,8 +63,6 @@ import java.util.Date;
 public class TitleScene extends PixelScene {
 
 	private Image title;
-	private Fireball leftFB;
-	private Fireball rightFB;
 	private Image signs;
 
 	private StyledButton btnPlay;
@@ -131,14 +128,6 @@ public class TitleScene extends PixelScene {
 		title.y = insets.top + 2 + (topRegion - title.height()) / 2f;
 
 		align(title);
-
-		if (landscape()){
-			leftFB = placeTorch(title.x + 30, title.y + 35);
-			rightFB = placeTorch(title.x + title.width - 30, title.y + 35);
-		} else {
-			leftFB = placeTorch(title.x + 16, title.y + 70);
-			rightFB = placeTorch(title.x + title.width - 16, title.y + 70);
-		}
 
 		signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
 			private float time = 0;
@@ -336,8 +325,6 @@ public class TitleScene extends PixelScene {
 		float alpha = GameMath.gate(0f, uiAlpha, 1f);
 
 		title.am = alpha;
-		leftFB.am = alpha;
-		rightFB.am = alpha;
 		//signs.am = alpha; handles this itself
 
 		btnPlay.enable(alpha != 0);
@@ -365,16 +352,6 @@ public class TitleScene extends PixelScene {
 			btnExit.icon().alpha(alpha);
 		}
 
-	}
-
-	private Fireball placeTorch(float x, float y ) {
-		Fireball fb = new Fireball();
-		fb.x = x - fb.width()/2f;
-		fb.y = y - fb.height();
-
-		align(fb);
-		add( fb );
-		return fb;
 	}
 
 	private static class NewsButton extends StyledButton {

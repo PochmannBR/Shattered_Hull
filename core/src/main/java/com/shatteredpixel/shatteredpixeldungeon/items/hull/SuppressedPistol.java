@@ -163,7 +163,7 @@ public class SuppressedPistol extends Weapon {
 			GLog.i(Messages.get(this, "reload"));
 		}
 
-		Sample.INSTANCE.play(Assets.Sounds.UNLOCK, 0.8f, 1.1f);
+		Sample.INSTANCE.play(Assets.Sounds.RELOAD, 0.8f, 1.15f);
 		hero.sprite.operate(hero.pos);
 		updateQuickslot();
 		hero.spendAndNext(1f);
@@ -297,7 +297,7 @@ public class SuppressedPistol extends Weapon {
 
 		@Override
 		public void throwSound() {
-			Sample.INSTANCE.play( Assets.Sounds.HIT_ARROW, 0.5f, Random.Float(0.6f, 0.75f) );
+			Sample.INSTANCE.play( Assets.Sounds.SHOT_PISTOL, 1f, Random.Float(0.94f, 1.06f) );
 		}
 
 		@Override

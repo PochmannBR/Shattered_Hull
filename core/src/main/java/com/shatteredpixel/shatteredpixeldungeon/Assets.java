@@ -228,6 +228,12 @@ public class Assets {
 		public static final String SHEEP    = "sounds/sheep.mp3";
 		public static final String MINE    = "sounds/mine.mp3";
 
+		//Shattered Hull
+		public static final String SHOT_RIFLE  = "sounds/shot_rifle.mp3";
+		public static final String SHOT_PISTOL = "sounds/shot_pistol.mp3";
+		public static final String RELOAD      = "sounds/reload.mp3";
+		public static final String FABRICATOR  = "sounds/fabricator.mp3";
+
 		public static final String[] all = new String[]{
 				CLICK, BADGE, GOLD,
 
@@ -239,7 +245,9 @@ public class Assets {
 				DESCEND, EAT, READ, LULLABY, DRINK, SHATTER, ZAP, LIGHTNING, LEVELUP, DEATH,
 				CHALLENGE, CURSED, TRAP, EVOKE, TOMB, ALERT, MELD, BOSS, BLAST, PLANT, RAY, BEACON,
 				TELEPORT, CHARMS, MASTERY, PUFF, ROCKS, BURNING, FALLING, GHOST, SECRET, BONES,
-				BEE, DEGRADE, MIMIC, DEBUFF, CHARGEUP, GAS, CHAINS, SCAN, SHEEP, MINE
+				BEE, DEGRADE, MIMIC, DEBUFF, CHARGEUP, GAS, CHAINS, SCAN, SHEEP, MINE,
+
+				SHOT_RIFLE, SHOT_PISTOL, RELOAD, FABRICATOR
 		};
 	}
 
@@ -258,10 +266,11 @@ public class Assets {
 		public static final String HALLS    = "splashes/halls.jpg";
 
 		public static class Title {
-			public static final String ARCHS         = "splashes/title/archs.png";
-			public static final String BACK_CLUSTERS = "splashes/title/back_clusters.png";
-			public static final String MID_MIXED     = "splashes/title/mid_mixed.png";
-			public static final String FRONT_SMALL   = "splashes/title/front_small.png";
+			public static final String ESPACO    = "splashes/title/espaco.png";
+			public static final String PLANETA   = "splashes/title/planeta.png";
+			public static final String NAVE      = "splashes/title/nave.png";
+			public static final String DESTROCOS = "splashes/title/destrocos.png";
+			public static final String LUZES     = "splashes/title/luzes.png";
 		}
 	}
 
