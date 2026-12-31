@@ -64,7 +64,7 @@ public class Piloto {
 	public static final boolean GUARDIA_ORIGINAL = false;
 
 	public static final float FRACAO_INTEGRIDADE = 0.5f;
-	public static final int INTEGRIDADE_POR_APRIMORAMENTO = 5;
+	public static final int INTEGRIDADE_POR_APRIMORAMENTO = 2; //0.9.7: eram 5; nos duelos simulados o Piloto vencia 60%, contra 23% do Fuzileiro
 	public static final int FORCA_EXTRA = 2;
 	public static final float VELOCIDADE_FORA = 1.5f;
 	public static final float PANE_SAIDA = 0.25f;
@@ -107,8 +107,25 @@ public class Piloto {
 
 	public static TrajeExo trajeParado(){
 		if (Dungeon.level == null) return null;
-		for (Mob m : Dungeon.level.mobs){
-			if (m instanceof TrajeExo) return (TrajeExo) m;
+		//0.9.7: a barra do traje consulta isto a cada quadro, enquanto o jogo mexe na lista de
+		//inimigos em outra thread. O traje fica guardado em parado, e a lista só é lida depois
+		//de carregar uma partida.
+		Hero h = Dungeon.hero;
+		Traje tr = h == null ? null : h.buff(Traje.class);
+		if (tr != null){
+			if (tr.embarcado) return null;
+			TrajeExo p = tr.parado;
+			if (p != null) return p;
+		}
+		try {
+			for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
+				if (m instanceof TrajeExo){
+					if (tr != null) tr.parado = (TrajeExo) m;
+					return (TrajeExo) m;
+				}
+			}
+		} catch (RuntimeException e){
+			//a lista mudou durante a leitura: a próxima consulta resolve
 		}
 		return null;
 	}
@@ -206,9 +223,30 @@ public class Piloto {
 			if (t.sprite != null) t.sprite.killAndErase();
 		}
 		tr.embarcado = true;
+		tr.parado = null;
 		tr.trajeId = -1;
 		tr.definir(v);
 		if (h.sprite instanceof HeroSprite) ((HeroSprite) h.sprite).updateArmor();
+	}
+
+	//0.9.7: o piloto que volta depois de cair volta no traje, com pelo menos metade da integridade.
+	//Com noTraje, ele vai até onde o traje está, que é sempre um lugar em que o traje cabe.
+	public static void religar(Hero h, boolean noTraje){
+		Traje tr = h == null ? null : h.buff(Traje.class);
+		if (tr == null) return;
+		TrajeExo t = tr.embarcado ? null : trajeParado();
+		int cell = t == null ? -1 : t.pos;
+		recolher(h);
+		if (noTraje && cell != -1 && cell != h.pos){
+			int old = h.pos;
+			moverSprite(h, old, cell);
+			h.move(cell);
+			Dungeon.observe();
+			GameScene.updateFog();
+		}
+		tr.ejetar = false;
+		tr.definir(Math.max(tr.integ, Math.max(1, tr.max() / 2)));
+		ActionIndicator.setAction(tr);
 	}
 
 	//depois de cada dano no herói: ejeção quando a integridade zera
@@ -286,6 +324,8 @@ public class Piloto {
 
 		public boolean embarcado = true;
 		public int trajeId = -1;
+		//o traje parado no setor; não é gravado, e se refaz pela lista do setor
+		volatile TrajeExo parado = null;
 		boolean ejetar = false;
 		private boolean iniciado = false;
 		private float parcial = 0;
@@ -338,6 +378,7 @@ public class Piloto {
 				}
 				if (ActionIndicator.action == null) ActionIndicator.setAction(this);
 			} else {
+				if (parado != null && !Dungeon.level.mobs.contains(parado)) parado = null;
 				TrajeExo t = trajeParado();
 				if (t == null){
 					//o traje sumiu do setor por algum motivo: volta para o piloto, para a partida não travar
@@ -386,6 +427,7 @@ public class Piloto {
 			t.pos = old;
 			t.tier = h.tier();
 
+			parado = t;
 			embarcado = false;
 			definir(0);
 			ActionIndicator.clearAction(this);
@@ -420,6 +462,7 @@ public class Piloto {
 			h.move(cell);
 
 			embarcado = true;
+			parado = null;
 			trajeId = -1;
 			definir(Math.min(max(), v));
 			if (h.sprite instanceof HeroSprite) ((HeroSprite) h.sprite).updateArmor();
@@ -446,6 +489,7 @@ public class Piloto {
 			t.tier = h.tier();
 			t.entrarPane();
 
+			parado = t;
 			embarcado = false;
 			definir(0);
 			ActionIndicator.clearAction(this);
