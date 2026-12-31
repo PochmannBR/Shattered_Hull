@@ -76,7 +76,7 @@ public abstract class MunicaoEspecial extends Item {
 			Ativa a = Buff.affect(hero, Ativa.class);
 			a.efeito = efeito();
 			a.disparos = disparosPorCarga(hero);
-			Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
+			Sample.INSTANCE.play(Assets.Sounds.RELOAD);
 			GLog.i(Messages.get(MunicaoEspecial.class, "carregada", name()));
 			hero.spendAndNext(1f);
 			updateQuickslot();
