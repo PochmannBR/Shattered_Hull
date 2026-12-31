@@ -266,10 +266,11 @@ public class Assets {
 		public static final String HALLS    = "splashes/halls.jpg";
 
 		public static class Title {
-			public static final String ARCHS         = "splashes/title/archs.png";
-			public static final String BACK_CLUSTERS = "splashes/title/back_clusters.png";
-			public static final String MID_MIXED     = "splashes/title/mid_mixed.png";
-			public static final String FRONT_SMALL   = "splashes/title/front_small.png";
+			public static final String ESPACO    = "splashes/title/espaco.png";
+			public static final String PLANETA   = "splashes/title/planeta.png";
+			public static final String NAVE      = "splashes/title/nave.png";
+			public static final String DESTROCOS = "splashes/title/destrocos.png";
+			public static final String LUZES     = "splashes/title/luzes.png";
 		}
 	}
 

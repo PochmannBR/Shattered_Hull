@@ -48,6 +48,8 @@ public class HullChanges {
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
 		add( changeInfos, "v0.9.6", new ChangeButton[]{
 				new ChangeButton(new ItemSprite(ItemSpriteSheet.HOLDER), msg("v096_icons_title"), msg("v096_icons")),
+				new ChangeButton(new ItemSprite(ItemSpriteSheet.LONGSWORD), msg("v096_weapons_title"), msg("v096_weapons")),
+				new ChangeButton(Icons.get(Icons.DISPLAY_LAND), msg("v096_title_title"), msg("v096_title")),
 				new ChangeButton(Icons.get(Icons.AUDIO), msg("v096_sounds_title"), msg("v096_sounds")),
 				new ChangeButton(new ItemSprite(ItemSpriteSheet.BEACON), msg("v096_music_title"), msg("v096_music")),
 		});

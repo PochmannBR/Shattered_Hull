@@ -225,11 +225,11 @@ public class ItemSpriteSheet {
 	public static final int DAGGER          = WEP_TIER1+4;
 	public static final int MAGES_STAFF     = WEP_TIER1+5;
 	static{
-		assignItemRect(WORN_SHORTSWORD, 13, 13);
+		assignItemRect(WORN_SHORTSWORD, 14, 14);
 		assignItemRect(CUDGEL,          15, 15);
-		assignItemRect(GLOVES,          12, 16);
-		assignItemRect(RAPIER,          13, 14);
-		assignItemRect(DAGGER,          12, 13);
+		assignItemRect(GLOVES,          11, 14);
+		assignItemRect(RAPIER,          15, 15);
+		assignItemRect(DAGGER,          12, 12);
 		assignItemRect(MAGES_STAFF,     15, 16);
 	}
 
@@ -241,12 +241,12 @@ public class ItemSpriteSheet {
 	public static final int DIRK            = WEP_TIER2+4;
 	public static final int SICKLE          = WEP_TIER2+5;
 	static{
-		assignItemRect(SHORTSWORD,      13, 13);
-		assignItemRect(HAND_AXE,        12, 14);
+		assignItemRect(SHORTSWORD,      15, 15);
+		assignItemRect(HAND_AXE,        14, 13);
 		assignItemRect(SPEAR,           16, 16);
 		assignItemRect(QUARTERSTAFF,    16, 16);
-		assignItemRect(DIRK,            13, 14);
-		assignItemRect(SICKLE,          15, 15);
+		assignItemRect(DIRK,            14, 14);
+		assignItemRect(SICKLE,          13, 15);
 	}
 
 	private static final int WEP_TIER3      =                               xy(1, 8);   //8 slots
@@ -257,12 +257,12 @@ public class ItemSpriteSheet {
 	public static final int SAI             = WEP_TIER3+4;
 	public static final int WHIP            = WEP_TIER3+5;
 	static{
-		assignItemRect(SWORD,           14, 14);
-		assignItemRect(MACE,            15, 15);
-		assignItemRect(SCIMITAR,        13, 16);
-		assignItemRect(ROUND_SHIELD,    16, 16);
-		assignItemRect(SAI,             16, 16);
-		assignItemRect(WHIP,            14, 14);
+		assignItemRect(SWORD,           15, 15);
+		assignItemRect(MACE,            14, 14);
+		assignItemRect(SCIMITAR,        12, 16);
+		assignItemRect(ROUND_SHIELD,    14, 15);
+		assignItemRect(SAI,             13, 14);
+		assignItemRect(WHIP,            13, 14);
 	}
 
 	private static final int WEP_TIER4      =                               xy(9, 8);   //8 slots
@@ -274,13 +274,13 @@ public class ItemSpriteSheet {
 	public static final int CROSSBOW        = WEP_TIER4+5;
 	public static final int KATANA          = WEP_TIER4+6;
 	static{
-		assignItemRect(LONGSWORD,       15, 15);
-		assignItemRect(BATTLE_AXE,      16, 16);
-		assignItemRect(FLAIL,           14, 14);
-		assignItemRect(RUNIC_BLADE,     14, 14);
-		assignItemRect(ASSASSINS_BLADE, 14, 15);
-		assignItemRect(CROSSBOW,        15, 15);
-		assignItemRect(KATANA,          15, 16);
+		assignItemRect(LONGSWORD,       16, 16);
+		assignItemRect(BATTLE_AXE,      14, 14);
+		assignItemRect(FLAIL,           13, 15);
+		assignItemRect(RUNIC_BLADE,     16, 15);
+		assignItemRect(ASSASSINS_BLADE, 16, 16);
+		assignItemRect(CROSSBOW,        15, 14);
+		assignItemRect(KATANA,          16, 15);
 	}
 
 	private static final int WEP_TIER5      =                               xy(1, 9);   //8 slots
@@ -293,12 +293,12 @@ public class ItemSpriteSheet {
 	public static final int WAR_SCYTHE      = WEP_TIER5+6;
 	static{
 		assignItemRect(GREATSWORD,  16, 16);
-		assignItemRect(WAR_HAMMER,  16, 16);
+		assignItemRect(WAR_HAMMER,  15, 15);
 		assignItemRect(GLAIVE,      16, 16);
-		assignItemRect(GREATAXE,    12, 16);
+		assignItemRect(GREATAXE,    14, 14);
 		assignItemRect(GREATSHIELD, 12, 16);
 		assignItemRect(GAUNTLETS,   13, 15);
-		assignItemRect(WAR_SCYTHE,  14, 15);
+		assignItemRect(WAR_SCYTHE,  13, 14);
 	}
 
 	                                                                                    //8 free slots
@@ -330,24 +330,24 @@ public class ItemSpriteSheet {
 		assignItemRect(SPIRIT_BOW,      16, 16);
 		
 		assignItemRect(THROWING_SPIKE,  11, 10);
-		assignItemRect(THROWING_KNIFE,  12, 13);
-		assignItemRect(THROWING_STONE,  12, 10);
+		assignItemRect(THROWING_KNIFE,  12, 12);
+		assignItemRect(THROWING_STONE,  12, 11);
 		
-		assignItemRect(FISHING_SPEAR,   11, 11);
+		assignItemRect(FISHING_SPEAR,   12, 12);
 		assignItemRect(SHURIKEN,        12, 12);
 		assignItemRect(THROWING_CLUB,   12, 12);
 		
 		assignItemRect(THROWING_SPEAR,  13, 13);
-		assignItemRect(BOLAS,           15, 14);
-		assignItemRect(KUNAI,           15, 15);
+		assignItemRect(BOLAS,           15, 11);
+		assignItemRect(KUNAI,           14, 13);
 		
 		assignItemRect(JAVELIN,         16, 16);
 		assignItemRect(TOMAHAWK,        13, 13);
 		assignItemRect(BOOMERANG,       14, 14);
 		
 		assignItemRect(TRIDENT,         16, 16);
-		assignItemRect(THROWING_HAMMER, 12, 12);
-		assignItemRect(FORCE_CUBE,      11, 12);
+		assignItemRect(THROWING_HAMMER, 12, 11);
+		assignItemRect(FORCE_CUBE,      12, 13);
 	}
 	
 	public static final int DARTS    =                                      xy(1, 11);  //16 slots
