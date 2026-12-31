@@ -165,6 +165,12 @@ public abstract class RegularLevel extends Level {
 		for (int i = 0; i < secrets; i++) {
 			initRooms.add(SecretRoom.createRoom());
 		}
+
+		//Shattered Hull 0.9.5: sala de manutenção, só pelo duto, nas partidas do Piloto
+		if (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.partidaDoPiloto() && Dungeon.depth % 5 != 0
+				&& Random.Float() < com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SalaManutencao.CHANCE){
+			initRooms.add(new com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret.SalaManutencao());
+		}
 		
 		return initRooms;
 	}
@@ -615,6 +621,7 @@ public abstract class RegularLevel extends Level {
 			//Shattered Hull: as páginas das classes vêm com a própria classe
 			missingPages.remove(Document.GUIDE_SUPRIMENTO);
 			missingPages.remove(Document.GUIDE_SINTETICO);
+			missingPages.remove(Document.GUIDE_EXOESQUELETO);
 			missingPages.remove(Document.GUIDE_ASSIMILACAO);
 
 			//chance to find a page is 0/25/50/75/100% for floors 1/2/3/4/5+

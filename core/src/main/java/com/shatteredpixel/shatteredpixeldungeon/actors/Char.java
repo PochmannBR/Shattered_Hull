@@ -997,6 +997,8 @@ public abstract class Char extends Actor {
 
 		int shielded = dmg;
 		dmg = ShieldBuff.processDamage(this, dmg, src);
+		//Shattered Hull 0.9.5: depois dos escudos, a integridade do exoesqueleto do Piloto
+		dmg = com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.absorver(this, dmg, src);
 		shielded -= dmg;
 		HP -= dmg;
 

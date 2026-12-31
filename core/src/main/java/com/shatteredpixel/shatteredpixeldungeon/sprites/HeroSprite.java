@@ -70,7 +70,27 @@ public class HeroSprite extends CharSprite {
 	
 	public void updateArmor() {
 
-		TextureFilm film = new TextureFilm( tiers(), Dungeon.hero.tier(), FRAME_WIDTH, FRAME_HEIGHT );
+		TextureFilm film;
+		//Shattered Hull 0.9.5: dentro do exoesqueleto, o Piloto usa o sprite maior do traje
+		if (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.ehPiloto(Dungeon.hero)
+				&& com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.dentro(Dungeon.hero)
+				&& Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise.class) == null){
+			texture( Assets.Sprites.PILOTO_TRAJE );
+			int w = com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.TrajeExo.FRAME_W;
+			int h = com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.TrajeExo.FRAME_H;
+			//a linha do nível da armadura, montada quadro a quadro para não depender de arredondamento
+			int linha = Math.max(0, Math.min(6, Dungeon.hero.tier()));
+			film = new TextureFilm( Assets.Sprites.PILOTO_TRAJE );
+			float uw = (float)w / texture.width, vh = (float)h / texture.height;
+			for (int i = 0; i < com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.TrajeExo.QUADROS; i++){
+				film.add( i, new RectF( i * uw, linha * vh, (i + 1) * uw, (linha + 1) * vh ) );
+			}
+		} else {
+			if (Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise.class) == null) {
+				texture( Dungeon.hero.heroClass.spritesheet() );
+			}
+			film = new TextureFilm( tiers(), Dungeon.hero.tier(), FRAME_WIDTH, FRAME_HEIGHT );
+		}
 		
 		idle = new Animation( 1, true );
 		idle.frames( film, 0, 0, 0, 1, 0, 0, 1, 1 );

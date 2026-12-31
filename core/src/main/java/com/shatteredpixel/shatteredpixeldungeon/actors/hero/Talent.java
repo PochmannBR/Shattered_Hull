@@ -174,6 +174,13 @@ public enum Talent {
 	GROWING_POWER(116, 4), NATURES_WRATH(117, 4), WILD_MOMENTUM(118, 4),
 	//Spirit Hawk T4
 	EAGLE_EYE(119, 4), GO_FOR_THE_EYES(120, 4), SWIFT_SPIRIT(121, 4),
+	//Shattered Hull 0.9.5: Piloto de exoesqueleto, com os ícones dos talentos da Caçadora que ele substitui.
+	//Os talentos da Caçadora com a mesma mecânica continuam e só trocaram de nome.
+	REFEICAO_MANUTENCAO(96), SAIDA_RAPIDA(99),
+	MODO_SENTINELA(100), RATO_DUTO(101), EJECAO_CONTROLADA(102),
+	BLINDAGEM_AUTONOMA(110, 3), LIGACAO_PROXIMA(111, 3), TRANSFERENCIA(112, 3),
+	FURIA_HIDRAULICA(117, 4),
+	QUEDA_PESADA(119, 4), ONDA_CHOQUE(120, 4), SALTO_DUPLO(121, 4),
 
 	//Duelist T1
 	STRENGTHENING_MEAL(128), ADVENTURERS_INTUITION(129), PATIENT_STRIKE(130), AGGRESSIVE_BARRIER(131),
@@ -618,6 +625,8 @@ public enum Talent {
 		//Shattered Hull: refeição de campanha do Exterminador
 		com.shatteredpixel.shatteredpixeldungeon.items.hull.PedidoSuprimento.refeicao(hero);
 		com.shatteredpixel.shatteredpixeldungeon.items.hull.Renegado.comeu(hero, foodSource);
+		//Shattered Hull 0.9.5: refeição de manutenção do Piloto
+		com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.refeicao(hero);
 		if (hero.hasTalent(HEARTY_MEAL)){
 			//4/6 HP healed, when hero is below 33% health (with a little rounding up)
 			if (hero.HP/(float)hero.HT < 0.334f) {
@@ -733,6 +742,11 @@ public enum Talent {
 		// 3x/instant speed with Huntress talent (see MissileWeapon.proc)
 		if (item instanceof MissileWeapon){
 			factor *= 1f + 2.0f*hero.pointsInTalent(SURVIVALISTS_INTUITION);
+		}
+		//Shattered Hull 0.9.5: intuição de piloto, também com armas e armaduras: 2x e 3x mais rápido
+		if (item instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon
+				|| item instanceof com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor){
+			factor *= 1f + hero.pointsInTalent(SURVIVALISTS_INTUITION);
 		}
 		// 2x/instant for Rogue (see onItemEqupped), also id's type on equip/on pickup
 		if (item instanceof Ring){
@@ -928,6 +942,19 @@ public enum Talent {
 			Buff.affect(enemy, SuckerPunchTracker.class);
 		}
 
+		//Shattered Hull 0.9.5: fúria hidráulica, mais dano corpo a corpo durante a sobrecarga dos servos,
+		//e embalo, com cada abate estendendo a sobrecarga
+		if (hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower.naturesPowerTracker.class) != null
+				&& !(hero.belongings.attackingWeapon() instanceof MissileWeapon)){
+			if (hero.hasTalent(Talent.FURIA_HIDRAULICA)){
+				dmg = Math.round(dmg * (1f + 0.1f * hero.pointsInTalent(Talent.FURIA_HIDRAULICA)));
+			}
+			if (hero.hasTalent(Talent.WILD_MOMENTUM) && dmg >= enemy.HP + enemy.shielding()){
+				hero.buff(com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.NaturesPower.naturesPowerTracker.class)
+						.extend(hero.pointsInTalent(Talent.WILD_MOMENTUM));
+			}
+		}
+
 		if (hero.hasTalent(Talent.FOLLOWUP_STRIKE) && enemy.isAlive() && enemy.alignment == Char.Alignment.ENEMY) {
 			if (hero.belongings.attackingWeapon() instanceof MissileWeapon) {
 				Buff.prolong(hero, FollowupStrikeTracker.class, 5f).object = enemy.id();
@@ -1028,7 +1055,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, CACHED_RATIONS, THIEFS_INTUITION, SUCKER_PUNCH, PROTECTIVE_SHADOWS, DEEP_RECON);
 				break;
 			case HUNTRESS:
-				Collections.addAll(tierTalents, NATURES_BOUNTY, SURVIVALISTS_INTUITION, FOLLOWUP_STRIKE, NATURES_AID);
+				Collections.addAll(tierTalents, REFEICAO_MANUTENCAO, SURVIVALISTS_INTUITION, FOLLOWUP_STRIKE, SAIDA_RAPIDA);
 				break;
 			case DUELIST:
 				Collections.addAll(tierTalents, COLETA_CUIDADOSA, METABOLISMO_ESTAVEL, ADAPTACAO_RAPIDA, SENTIDO_ENXAME);
@@ -1057,7 +1084,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, MYSTICAL_MEAL, INSCRIBED_STEALTH, WIDE_SEARCH, SILENT_STEPS, ROGUES_FORESIGHT, VANISH_IN_CHAOS);
 				break;
 			case HUNTRESS:
-				Collections.addAll(tierTalents, INVIGORATING_MEAL, LIQUID_NATURE, REJUVENATING_STEPS, HEIGHTENED_SENSES, DURABLE_PROJECTILES);
+				Collections.addAll(tierTalents, MODO_SENTINELA, RATO_DUTO, HEIGHTENED_SENSES, DURABLE_PROJECTILES, EJECAO_CONTROLADA);
 				break;
 			case DUELIST:
 				Collections.addAll(tierTalents, INJECAO_EFICIENTE, USO_ECONOMICO, EJECAO_LIMPA, TECIDO_REGENERATIVO, FOME_ENXAME);
@@ -1144,7 +1171,7 @@ public enum Talent {
 				Collections.addAll(tierTalents, FARSIGHT, SHARED_ENCHANTMENT, SHARED_UPGRADES);
 				break;
 			case WARDEN:
-				Collections.addAll(tierTalents, DURABLE_TIPS, BARKSKIN, SHIELDING_DEW);
+				Collections.addAll(tierTalents, BLINDAGEM_AUTONOMA, LIGACAO_PROXIMA, TRANSFERENCIA);
 				break;
 			case CHAMPION:
 				Collections.addAll(tierTalents, SURTO_PROLONGADO, MUTACAO_PODEROSA, FAIXA_ALTA);

@@ -36,6 +36,8 @@ public class Terrain {
 	public static final int EMBERS			= 9;
 	public static final int LOCKED_DOOR		= 10;
 	public static final int HERO_LKD_DR     = 38; //a door that was locked by the skeleton key
+	//Shattered Hull 0.9.5: duto de ventilação, por onde só o Piloto fora do traje passa
+	public static final int DUTO            = 40;
 	public static final int CRYSTAL_DOOR	= 31;
 	public static final int PEDESTAL		= 11;
 	public static final int WALL_DECO		= 12;
@@ -95,6 +97,7 @@ public class Terrain {
 		flags[EMBERS]		= PASSABLE;
 		flags[LOCKED_DOOR]	= LOS_BLOCKING | SOLID;
 		flags[HERO_LKD_DR]  = flags[LOCKED_DOOR];
+		flags[DUTO]         = LOS_BLOCKING | SOLID;
 		flags[CRYSTAL_DOOR]	= SOLID;
 		flags[PEDESTAL]		= PASSABLE;
 		flags[WALL_DECO]	= flags[WALL];

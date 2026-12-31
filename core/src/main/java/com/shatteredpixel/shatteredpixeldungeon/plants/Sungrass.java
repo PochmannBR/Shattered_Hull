@@ -49,7 +49,7 @@ public class Sungrass extends Plant {
 		//Shattered Hull: plantas de cura não funcionam no Sintético
 		if (com.shatteredpixel.shatteredpixeldungeon.items.hull.Sintetico.e(ch)) return;
 		if (ch != null){
-			if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN) {
+			if (ch instanceof Hero && (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.GUARDIA_ORIGINAL && ((Hero) ch).subClass == HeroSubClass.WARDEN)) {
 				Buff.affect(ch, Healing.class).setHeal(ch.HT, 0, 1);
 			} else {
 				Buff.affect(ch, Health.class).boost(ch.HT);

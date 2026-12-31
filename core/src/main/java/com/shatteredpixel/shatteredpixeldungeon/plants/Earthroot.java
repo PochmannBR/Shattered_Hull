@@ -46,7 +46,7 @@ public class Earthroot extends Plant {
 	public void activate( Char ch ) {
 
 		if (ch != null){
-			if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN) {
+			if (ch instanceof Hero && (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.GUARDIA_ORIGINAL && ((Hero) ch).subClass == HeroSubClass.WARDEN)) {
 				Barkskin.conditionallyAppend(Dungeon.hero, Dungeon.hero.lvl + 5, 5);
 			} else {
 				Buff.affect(ch, Armor.class).level(ch.HT);

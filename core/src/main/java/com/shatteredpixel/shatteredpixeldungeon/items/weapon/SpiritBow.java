@@ -86,6 +86,12 @@ public class SpiritBow extends Weapon {
 		super.execute(hero, action);
 		
 		if (action.equals(AC_SHOOT)) {
+
+			//Shattered Hull 0.9.5: o canhão de pulso fica no exoesqueleto
+			if (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.fora(hero)){
+				com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w(com.shatteredpixel.shatteredpixeldungeon.messages.Messages.get(com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.class, "canhao_no_traje"));
+				return;
+			}
 			
 			curUser = hero;
 			curItem = this;
@@ -222,7 +228,7 @@ public class SpiritBow extends Weapon {
 		if (sniperSpecial){
 			damage = Math.round(damage * (1f + sniperSpecialBonusDamage));
 
-			switch (augment){
+			switch (modoEspecial()){
 				case NONE:
 					damage = Math.round(damage * 0.667f);
 					break;
@@ -245,7 +251,7 @@ public class SpiritBow extends Weapon {
 	@Override
 	protected float baseDelay(Char owner) {
 		if (sniperSpecial){
-			switch (augment){
+			switch (modoEspecial()){
 				case NONE: default:
 					return 0f;
 				case SPEED:
@@ -286,6 +292,11 @@ public class SpiritBow extends Weapon {
 		return false;
 	}
 	
+	//Shattered Hull 0.9.5: no Artilheiro, o disparo especial depende da arma no espaço de arma
+	public Augment modoEspecial(){
+		return com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.modoEspecial(Dungeon.hero, this);
+	}
+
 	public SpiritArrow knockArrow(){
 		return new SpiritArrow();
 	}
@@ -350,7 +361,7 @@ public class SpiritBow extends Weapon {
 		
 		@Override
 		public float accuracyFactor(Char owner, Char target) {
-			if (sniperSpecial && SpiritBow.this.augment == Augment.DAMAGE){
+			if (sniperSpecial && SpiritBow.this.modoEspecial() == Augment.DAMAGE){
 				return Float.POSITIVE_INFINITY;
 			} else {
 				return super.accuracyFactor(owner, target);
@@ -372,7 +383,7 @@ public class SpiritBow extends Weapon {
 				if (!curUser.shoot( enemy, this )) {
 					Splash.at(cell, 0xCC99FFFF, 1);
 				}
-				if (sniperSpecial && SpiritBow.this.augment != Augment.SPEED) sniperSpecial = false;
+				if (sniperSpecial && SpiritBow.this.modoEspecial() != Augment.SPEED) sniperSpecial = false;
 			}
 		}
 
@@ -393,7 +404,7 @@ public class SpiritBow extends Weapon {
 		public void cast(final Hero user, final int dst) {
 			final int cell = throwPos( user, dst );
 			SpiritBow.this.targetPos = cell;
-			if (sniperSpecial && SpiritBow.this.augment == Augment.SPEED){
+			if (sniperSpecial && SpiritBow.this.modoEspecial() == Augment.SPEED){
 				if (flurryCount == -1) flurryCount = 3;
 				
 				final Char enemy = Actor.findChar( cell );

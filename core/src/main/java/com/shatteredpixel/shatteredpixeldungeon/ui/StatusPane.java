@@ -66,6 +66,14 @@ public class StatusPane extends Component {
 	private Image exp;
 	private BitmapText expText;
 
+	//Shattered Hull 0.9.5: barra de integridade do exoesqueleto, abaixo da vida, só no Piloto
+	private boolean piloto;
+	private Image integFundo;
+	private com.watabou.noosa.ColorBlock integ, integBrilho;
+	private float integLargura = 50, integAltura = 3;
+	private BitmapText integText;
+	private int oldInteg = -1, oldIntegMax = -1;
+
 	private int lastLvl = -1;
 
 	private BitmapText level;
@@ -152,6 +160,22 @@ public class StatusPane extends Component {
 		hpText.alpha(0.6f);
 		add(hpText);
 
+		piloto = com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.ehPiloto(Dungeon.hero);
+		if (piloto){
+			if (large)  integFundo = new Image(asset, 0, 103, 128, 9);
+			else        integFundo = new Image(asset, 0, 40, 50, 4);
+			integFundo.hardlight(0, 0, 0);
+			integFundo.alpha(0.6f);
+			add(integFundo);
+			integ = new com.watabou.noosa.ColorBlock(1, 1, 0xFFD89A28);
+			add(integ);
+			integBrilho = new com.watabou.noosa.ColorBlock(1, 1, 0xFFF5D070);
+			add(integBrilho);
+			integText = new BitmapText(PixelScene.pixelFont);
+			integText.alpha(0.7f);
+			add(integText);
+		}
+
 		heroInfoOnBar = new Button(){
 			@Override
 			protected void onClick () {
@@ -212,7 +236,13 @@ public class StatusPane extends Component {
 			exp.y = y + 30;
 
 			hp.x = shieldHP.x = Dot.x = x + 30;
-			hp.y = shieldHP.y = Dot.y = y + 19;
+			hp.y = shieldHP.y = Dot.y = y + (piloto ? 16 : 19);
+			if (piloto){
+				integFundo.x = integ.x = integBrilho.x = hp.x;
+				integFundo.y = integ.y = integBrilho.y = y + 25;
+				integFundo.scale.y = 5f / 9f;
+				integLargura = 128; integAltura = 5;
+			}
 
 			hpText.x = hp.x + (128 - hpText.width())/2f;
 			hpText.y = hp.y + 1;
@@ -257,6 +287,13 @@ public class StatusPane extends Component {
 
 			hp.x = shieldHP.x = Dot.x = hpleft;
 			hp.y = shieldHP.y = Dot.y = y + 2;
+			if (piloto){
+				integFundo.x = integ.x = integBrilho.x = hpleft;
+				integFundo.y = integ.y = integBrilho.y = y + 6;
+				integFundo.frame(hp.frame());
+				integFundo.scale.y = 0.75f;
+				integLargura = integFundo.width(); integAltura = 3;
+			}
 
 			hpText.scale.set(PixelScene.align(0.5f));
 			hpText.x = hp.x + 1;
@@ -278,7 +315,7 @@ public class StatusPane extends Component {
 			if (buffBarRowAdjusts != null){
 				buffs.rowHeightAdjusts = buffBarRowAdjusts;
 			}
-			buffs.setRect( x + heroPaneWidth + 1, y + 8, 55, 16 );
+			buffs.setRect( x + heroPaneWidth + 1, y + (piloto ? 11 : 8), 55, 16 );
 
 			busy.x = x + 1;
 			busy.y = y + 37;
@@ -340,6 +377,30 @@ public class StatusPane extends Component {
 			oldHP = health;
 			oldShield = shield;
 			oldMax = max;
+		}
+
+		if (piloto){
+			com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.Traje tr = Dungeon.hero.buff(com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.Traje.class);
+			int iv = tr == null ? 0 : tr.integridade();
+			int im = tr == null ? 1 : Math.max(1, tr.max());
+			float fr = Math.min(1f, iv / (float) im);
+			integ.size(integLargura * fr, integAltura);
+			integBrilho.size(integLargura * fr, 1);
+			if (iv != oldInteg || im != oldIntegMax){
+				integText.text(iv + "/" + im);
+				oldInteg = iv; oldIntegMax = im;
+			}
+			integText.measure();
+			if (large){
+				integText.scale.set(PixelScene.align(0.5f));
+				integText.x = integ.x + (128 - integText.width())/2f;
+				integText.y = integ.y + (5 - (integText.baseLine()+integText.scale.y))/2f;
+			} else {
+				integText.scale.set(PixelScene.align(0.5f));
+				integText.x = integ.x + 1;
+				integText.y = integ.y + (3 - (integText.baseLine()+integText.scale.y))/2f - 0.001f;
+			}
+			PixelScene.align(integText);
 		}
 
 		if (large) {

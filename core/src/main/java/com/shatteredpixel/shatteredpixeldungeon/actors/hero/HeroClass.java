@@ -229,11 +229,19 @@ public enum HeroClass {
 
 	private static void initHuntress( Hero hero ) {
 
-		(hero.belongings.weapon = new Gloves()).identify();
+		//Shattered Hull 0.9.5: luvas de manutenção, blindagem leve e o traje com a integridade cheia
+		(hero.belongings.weapon = new com.shatteredpixel.shatteredpixeldungeon.items.hull.LuvasManutencao()).identify();
+		hero.belongings.weapon.activate(hero);
+		com.shatteredpixel.shatteredpixeldungeon.items.hull.BlindagemLeve blindagem = new com.shatteredpixel.shatteredpixeldungeon.items.hull.BlindagemLeve();
+		blindagem.identify();
+		hero.belongings.armor = blindagem;
 		SpiritBow bow = new SpiritBow();
 		bow.identify().collect();
 
 		Dungeon.quickslot.setSlot(0, bow);
+
+		com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.traje(hero).encher();
+		com.shatteredpixel.shatteredpixeldungeon.journal.Document.ADVENTURERS_GUIDE.findPage(com.shatteredpixel.shatteredpixeldungeon.journal.Document.GUIDE_EXOESQUELETO);
 
 		new PotionOfMindVision().identify();
 		new ScrollOfLullaby().identify();
@@ -305,7 +313,7 @@ public enum HeroClass {
 			case ROGUE:
 				return new ArmorAbility[]{new SmokeBomb(), new DeathMark(), new ShadowClone()};
 			case HUNTRESS:
-				return new ArmorAbility[]{new SpectralBlades(), new NaturesPower(), new SpiritHawk()};
+				return new ArmorAbility[]{new SpectralBlades(), new NaturesPower(), new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.SaltoImpacto()};
 			case DUELIST:
 				return new ArmorAbility[]{new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.AssimilacaoForcada(), new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.FormaEnxameAbility(), new com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.FeromonioComando()};
 			case CLERIC:

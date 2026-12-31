@@ -50,7 +50,7 @@ public class Fadeleaf extends Plant {
 			
 			((Hero)ch).curAction = null;
 			
-			if (((Hero) ch).subClass == HeroSubClass.WARDEN && Dungeon.interfloorTeleportAllowed()){
+			if ((com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.GUARDIA_ORIGINAL && ((Hero) ch).subClass == HeroSubClass.WARDEN) && Dungeon.interfloorTeleportAllowed()){
 
 				Level.beforeTransition();
 				InterlevelScene.mode = InterlevelScene.Mode.RETURN;

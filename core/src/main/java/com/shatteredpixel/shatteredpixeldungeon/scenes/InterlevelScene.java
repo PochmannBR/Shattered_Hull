@@ -688,6 +688,7 @@ public class InterlevelScene extends PixelScene {
 				//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 				// perhaps holding allies could be a property of the transition?
 			} else {
+				com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.recolher(Dungeon.hero);
 				Mob.holdAllies(Dungeon.level);
 			}
 			Dungeon.saveAll();
@@ -712,6 +713,7 @@ public class InterlevelScene extends PixelScene {
 	//TODO atm falling always just increments depth by 1, do we eventually want to roll it into the transition system?
 	private void fall() throws IOException {
 		
+		com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.recolher(Dungeon.hero);
 		Mob.holdAllies( Dungeon.level );
 		
 		Buff.affect( Dungeon.hero, Chasm.Falling.class );
@@ -732,6 +734,7 @@ public class InterlevelScene extends PixelScene {
 			//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 			// perhaps holding allies could be a property of the transition?
 		} else {
+			com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.recolher(Dungeon.hero);
 			Mob.holdAllies(Dungeon.level);
 		}
 		Dungeon.saveAll();
@@ -752,6 +755,7 @@ public class InterlevelScene extends PixelScene {
 	}
 	
 	private void returnTo() throws IOException {
+		com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.recolher(Dungeon.hero);
 		Mob.holdAllies( Dungeon.level );
 		Dungeon.saveAll();
 
@@ -785,6 +789,7 @@ public class InterlevelScene extends PixelScene {
 	
 	private void resurrect() {
 		
+		com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.recolher(Dungeon.hero);
 		Mob.holdAllies( Dungeon.level );
 
 		Level level;
@@ -841,6 +846,7 @@ public class InterlevelScene extends PixelScene {
 
 	private void reset() throws IOException {
 		
+		com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.recolher(Dungeon.hero);
 		Mob.holdAllies( Dungeon.level );
 
 		SpecialRoom.resetPitRoom(Dungeon.depth+1);

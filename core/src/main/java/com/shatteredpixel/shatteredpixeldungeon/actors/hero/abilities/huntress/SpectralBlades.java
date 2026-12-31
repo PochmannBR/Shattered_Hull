@@ -64,6 +64,12 @@ public class SpectralBlades extends ArmorAbility {
 			return;
 		}
 
+		//Shattered Hull 0.9.5: a salva de mísseis sai do exoesqueleto
+		if (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.fora(hero)){
+			GLog.w(Messages.get(com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.class, "habilidade_no_traje"));
+			return;
+		}
+
 		Ballistica b = new Ballistica(hero.pos, target, Ballistica.WONT_STOP);
 		final HashSet<Char> targets = new HashSet<>();
 
@@ -76,6 +82,17 @@ public class SpectralBlades extends ArmorAbility {
 
 		targets.add(enemy);
 
+		//Shattered Hull 0.9.5: a salva também atinge o inimigo mais perto do alvo
+		Char vizinho = null;
+		for (int n : com.watabou.utils.PathFinder.NEIGHBOURS8){
+			Char ch = Actor.findChar(enemy.pos + n);
+			if (ch != null && ch != hero && ch.alignment == Char.Alignment.ENEMY && hero.fieldOfView[ch.pos]){
+				vizinho = ch;
+				break;
+			}
+		}
+		if (vizinho != null) targets.add(vizinho);
+
 		if (hero.hasTalent(Talent.FAN_OF_BLADES)){
 			ConeAOE cone = new ConeAOE(b, 30*hero.pointsInTalent(Talent.FAN_OF_BLADES));
 			for (Ballistica ray : cone.rays){
@@ -84,7 +101,7 @@ public class SpectralBlades extends ArmorAbility {
 					targets.add(toAdd);
 				}
 			}
-			while (targets.size() > 1 + hero.pointsInTalent(Talent.FAN_OF_BLADES)){
+			while (targets.size() > (vizinho != null ? 2 : 1) + hero.pointsInTalent(Talent.FAN_OF_BLADES)){
 				Char furthest = null;
 				for (Char ch : targets){
 					if (furthest == null){

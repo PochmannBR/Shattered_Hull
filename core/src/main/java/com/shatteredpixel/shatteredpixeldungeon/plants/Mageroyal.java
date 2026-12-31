@@ -47,7 +47,7 @@ public class Mageroyal extends Plant {
 			if (ch instanceof Hero) {
 				GLog.i( Messages.get(this, "refreshed") );
 
-				if (((Hero) ch).subClass == HeroSubClass.WARDEN){
+				if ((com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.GUARDIA_ORIGINAL && ((Hero) ch).subClass == HeroSubClass.WARDEN)){
 					Buff.affect(ch, BlobImmunity.class, BlobImmunity.DURATION/2f);
 				}
 			}

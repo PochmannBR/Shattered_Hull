@@ -1344,7 +1344,7 @@ public abstract class Level implements Bundlable {
 
 			//grass is see-through by some specific entities, but not during the fungi quest
 			if (!(Dungeon.level instanceof  MiningLevel) || Blacksmith.Quest.Type() != Blacksmith.Quest.FUNGI){
-				if ((c instanceof Hero && ((Hero) c).subClass == HeroSubClass.WARDEN)
+				if ((c instanceof Hero && (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.GUARDIA_ORIGINAL && ((Hero) c).subClass == HeroSubClass.WARDEN))
 						|| c instanceof YogFist.SoiledFist || c instanceof GnollGeomancer) {
 					if (blocking == null) {
 						System.arraycopy(Dungeon.level.losBlocking, 0, modifiableBlocking, 0, modifiableBlocking.length);
@@ -1451,7 +1451,8 @@ public abstract class Level implements Bundlable {
 			if (c.buff(MindVision.class) != null) {
 				mindVisRange = Integer.MAX_VALUE;
 			} else {
-				if (((Hero) c).hasTalent(Talent.HEIGHTENED_SENSES)) {
+				//Shattered Hull 0.9.5: os sensores do traje só funcionam dentro do exoesqueleto
+				if (((Hero) c).hasTalent(Talent.HEIGHTENED_SENSES) && !com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.fora(c)) {
 					mindVisRange = 1 + ((Hero) c).pointsInTalent(Talent.HEIGHTENED_SENSES);
 				}
 				if (c.buff(DivineSense.DivineSenseTracker.class) != null) {
@@ -1627,6 +1628,8 @@ public abstract class Level implements Bundlable {
 			case Terrain.LOCKED_DOOR:
 			case Terrain.HERO_LKD_DR:
 				return Messages.get(Level.class, "locked_door_name");
+			case Terrain.DUTO:
+				return Messages.get(Level.class, "duto_name");
 			case Terrain.CRYSTAL_DOOR:
 				return Messages.get(Level.class, "crystal_door_name");
 			case Terrain.PEDESTAL:
@@ -1678,6 +1681,8 @@ public abstract class Level implements Bundlable {
 			case Terrain.LOCKED_DOOR:
 			case Terrain.HERO_LKD_DR:
 				return Messages.get(Level.class, "locked_door_desc");
+			case Terrain.DUTO:
+				return Messages.get(Level.class, "duto_desc");
 			case Terrain.CRYSTAL_DOOR:
 				return Messages.get(Level.class, "crystal_door_desc");
 			case Terrain.LOCKED_EXIT:

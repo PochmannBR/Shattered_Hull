@@ -34,6 +34,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
 import com.shatteredpixel.shatteredpixeldungeon.items.hull.Magazine;
 import com.shatteredpixel.shatteredpixeldungeon.items.hull.ServiceRifle;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
@@ -78,13 +81,14 @@ import java.util.ArrayList;
 
 //Shattered Hull: fabricador da Vigília-7. É raro e cada um fabrica uma linha
 //de itens, com energia para poucas fabricações. Custa Laztro. Desde a 0.9.3,
-//o jogador escolhe o item num catálogo que cresce com a região.
+//o jogador escolhe o item num catálogo que cresce com a região. Desde a 0.9.5,
+//cada tipo também monta uma bolsa, uma por partida e sem gastar energia.
 public class Fabricator extends NPC {
 
 	public enum Type {
-		AMMO    (250, 3),
-		MEDICAL (250, 2),
-		ARMORY  (450, 1);
+		AMMO    (250, 5),
+		MEDICAL (250, 4),
+		ARMORY  (450, 3);
 
 		public final int price;
 		public final int charges;
@@ -197,11 +201,38 @@ public class Fabricator extends NPC {
 				|| Dungeon.hero.belongings.getItem(SuppressedPistol.class) != null;
 	}
 
+	//As bolsas eram vendidas nas lojas do jogo original, que o Hull não tem.
+	//LimitedDrops impede a repetição, inclusive na loja do contrabandista.
+	private static Dungeon.LimitedDrops limiteBolsa( String id ){
+		switch (id){
+			case "coldre": return Dungeon.LimitedDrops.MAGICAL_HOLSTER;
+			case "bandoleira": return Dungeon.LimitedDrops.POTION_BANDOLIER;
+			case "estojo": return Dungeon.LimitedDrops.SCROLL_HOLDER;
+			default: return null;
+		}
+	}
+
+	public static boolean gastaEnergia( Oferta o ){
+		return limiteBolsa(o.id) == null;
+	}
+
+	private Oferta bolsa(){
+		Oferta o;
+		switch (type){
+			case AMMO: default: o = new Oferta("coldre", 400); break;
+			case MEDICAL: o = new Oferta("bandoleira", 300); break;
+			case ARMORY: o = new Oferta("estojo", 300); break;
+		}
+		return limiteBolsa(o.id).dropped() ? null : o;
+	}
+
 	public ArrayList<Oferta> catalogo(){
 		ArrayList<Oferta> l = new ArrayList<>();
 		int r = regiao();
 		boolean sintetico = Sintetico.e(Dungeon.hero);
 		boolean renegado = Renegado.e(Dungeon.hero);
+		Oferta bolsa = bolsa();
+		if (bolsa != null) l.add(bolsa);
 		switch (type){
 			case AMMO: default:
 				if (temArmaDeFogo()) l.add(new Oferta("carregador", 250));
@@ -273,6 +304,9 @@ public class Fabricator extends NPC {
 
 	public static Item produzir( String id ){
 		switch (id){
+			case "coldre": return new MagicalHolster();
+			case "bandoleira": return new PotionBandolier();
+			case "estojo": return new ScrollHolder();
 			case "carregador": return new Magazine();
 			case "carregadores": return new Magazine().quantity(2);
 			case "arremesso": return arremessoLimpo();
@@ -363,8 +397,11 @@ public class Fabricator extends NPC {
 		botoes.add(Messages.get(this, "leave"));
 
 		String msg = Messages.get(this, "panel", Dungeon.gold, charges);
+		boolean temBolsa = bolsa() != null;
 		if (charges <= 0){
-			msg += "\n\n" + Messages.get(this, "depleted");
+			msg += "\n\n" + Messages.get(this, temBolsa ? "depleted_bolsa" : "depleted");
+		} else if (temBolsa){
+			msg += "\n\n" + Messages.get(this, "nota_bolsa");
 		}
 
 		final int nOfertas = nestaPagina.size();
@@ -373,7 +410,8 @@ public class Fabricator extends NPC {
 			@Override
 			protected boolean enabled( int index ) {
 				if (index < nOfertas){
-					return charges > 0 && Dungeon.gold >= desconto(nestaPagina.get(index).preco);
+					Oferta o = nestaPagina.get(index);
+					return (charges > 0 || !gastaEnergia(o)) && Dungeon.gold >= desconto(o.preco);
 				}
 				return true;
 			}
@@ -383,7 +421,7 @@ public class Fabricator extends NPC {
 				if (index < nOfertas){
 					Oferta o = nestaPagina.get(index);
 					if (o.id.equals("revestimento")) escolherGrupo();
-					else craft(o.id, o.preco);
+					else craft(o);
 					return;
 				}
 				int resto = index - nOfertas;
@@ -541,18 +579,26 @@ public class Fabricator extends NPC {
 		GLog.p( Messages.get(Fabricator.class, "dismantled", name, value) );
 	}
 
-	private void craft( String id, int precoBase ){
-		int preco = desconto(precoBase);
-		if (charges <= 0 || Dungeon.gold < preco) return;
-		Item item = produzir(id);
+	private void craft( Oferta o ){
+		int preco = desconto(o.preco);
+		boolean gasta = gastaEnergia(o);
+		if ((gasta && charges <= 0) || Dungeon.gold < preco) return;
+		Dungeon.LimitedDrops limite = limiteBolsa(o.id);
+		if (limite != null && limite.dropped()) return;
+		Item item = produzir(o.id);
 		if (item == null) return;
-		entregar(item, preco);
+		if (limite != null) limite.drop();
+		entregar(item, preco, gasta);
 	}
 
 	private void entregar( Item item, int preco ){
+		entregar(item, preco, true);
+	}
+
+	private void entregar( Item item, int preco, boolean gasta ){
 		Dungeon.gold -= preco;
 		Catalog.countUses(Gold.class, preco);
-		charges--;
+		if (gasta) charges--;
 
 		item.identify();
 		if (!item.doPickUp( Dungeon.hero )) {
@@ -562,7 +608,7 @@ public class Fabricator extends NPC {
 		Sample.INSTANCE.play( Assets.Sounds.EVOKE, 1f, 0.8f );
 		if (sprite != null) sprite.emitter().burst( EnergyParticle.FACTORY, 8 );
 		GLog.p( Messages.get(this, "crafted", item.name()) );
-		if (charges <= 0){
+		if (gasta && charges <= 0){
 			GLog.i( Messages.get(this, "now_depleted") );
 		}
 	}

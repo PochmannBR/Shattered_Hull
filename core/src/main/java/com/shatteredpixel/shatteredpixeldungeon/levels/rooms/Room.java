@@ -442,7 +442,8 @@ public abstract class Room extends Rect implements Graph.Node, Bundlable {
 	public static class Door extends Point implements Bundlable {
 		
 		public enum Type {
-			EMPTY, TUNNEL, WATER, REGULAR, UNLOCKED, HIDDEN, BARRICADE, LOCKED, CRYSTAL, WALL
+			//Shattered Hull 0.9.5: DUTO, a passagem por onde só o Piloto fora do traje passa
+			EMPTY, TUNNEL, WATER, REGULAR, UNLOCKED, HIDDEN, BARRICADE, LOCKED, CRYSTAL, DUTO, WALL
 		}
 		public Type type = Type.EMPTY;
 		

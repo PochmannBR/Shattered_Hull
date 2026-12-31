@@ -92,7 +92,7 @@ public class SnipersMark extends FlavourBuff implements ActionIndicator.Action {
 
 		if (bow == null) return null;
 
-		switch (bow.augment){
+		switch (bow.modoEspecial()){
 			case NONE: default:
 				return Messages.get(this, "action_name_snapshot");
 			case SPEED:
@@ -120,6 +120,12 @@ public class SnipersMark extends FlavourBuff implements ActionIndicator.Action {
 		
 		SpiritBow bow = hero.belongings.getItem(SpiritBow.class);
 		if (bow == null) return;
+
+		//Shattered Hull 0.9.5: o canhão de pulso fica no exoesqueleto
+		if (com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.fora(hero)){
+			com.shatteredpixel.shatteredpixeldungeon.utils.GLog.w(Messages.get(com.shatteredpixel.shatteredpixeldungeon.items.hull.Piloto.class, "canhao_no_traje"));
+			return;
+		}
 		
 		SpiritBow.SpiritArrow arrow = bow.knockArrow();
 		if (arrow == null) return;
