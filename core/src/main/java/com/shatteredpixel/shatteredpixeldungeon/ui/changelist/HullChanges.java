@@ -49,6 +49,7 @@ public class HullChanges {
 		add( changeInfos, "v0.9.5", new ChangeButton[]{
 				new ChangeButton(new com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.TrajeExo.Sprite(), msg("v095_pilot_title"), msg("v095_pilot")),
 				new ChangeButton(Icons.get(Icons.DEPTH), msg("v095_ducts_title"), msg("v095_ducts")),
+				new ChangeButton(new FabricatorSprite(), msg("v095_fab_title"), msg("v095_fab")),
 		});
 
 		add( changeInfos, "v0.9.4", new ChangeButton[]{
